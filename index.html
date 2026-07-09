@@ -95,14 +95,14 @@ body {
 }
 #overlay.show { display: flex; }
 .ov-card {
-  background: #fff; padding: 24px 30px; border-radius: 10px;
+  background: var(--c-card-bg); padding: 24px 30px; border-radius: 10px;
   box-shadow: 0 6px 28px rgba(0,0,0,0.22); min-width: 320px; text-align: center;
 }
-.ov-title { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
-.ov-sub { font-size: 13px; color: #666; margin-bottom: 16px; }
-.ov-bar { height: 10px; background: #e3e3ea; border-radius: 6px; overflow: hidden; }
+.ov-title { font-size: 16px; font-weight: 700; color: var(--c-text); margin-bottom: 4px; }
+.ov-sub { font-size: 13px; color: var(--c-muted); margin-bottom: 16px; }
+.ov-bar { height: 10px; background: var(--c-border); border-radius: 6px; overflow: hidden; }
 .ov-bar-fill { height: 100%; width: 0%; background: var(--c-primary); border-radius: 6px; transition: width 0.1s linear; }
-.ov-stats { font-size: 13px; color: #444; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.ov-stats { font-size: 13px; color: var(--c-secondary); margin-top: 12px; font-variant-numeric: tabular-nums; }
 
 /* ── Empty hint ── */
 #empty-hint {
@@ -138,13 +138,13 @@ body {
 
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 12px 12px; }
 .stat-card { background: var(--c-card-bg); border: 1px solid var(--c-border); border-radius: 8px; padding: 10px 12px; }
-.stat-num { font-size: 22px; font-weight: 700; color: #1a1a2e; font-variant-numeric: tabular-nums; }
-.stat-lbl { font-size: 11px; color: #777; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 2px; }
+.stat-num { font-size: 22px; font-weight: 700; color: var(--c-text); font-variant-numeric: tabular-nums; }
+.stat-lbl { font-size: 11px; color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-top: 2px; }
 
 .region-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.region-table th { text-align: left; font-size: 11px; color: #777; text-transform: uppercase; letter-spacing: 0.03em; padding: 6px 12px; position: sticky; top: 0; background: var(--c-sidebar-bg); }
-.region-table td { padding: 6px 12px; border-top: 1px solid #e6e6ea; }
-.region-table td.num { text-align: right; font-variant-numeric: tabular-nums; color: #555; }
+.region-table th { text-align: left; font-size: 11px; color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.03em; padding: 6px 12px; position: sticky; top: 0; background: var(--c-sidebar-bg); }
+.region-table td { padding: 6px 12px; border-top: 1px solid var(--c-border); }
+.region-table td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--c-secondary); }
 .region-table tr.click { cursor: pointer; }
 .region-table tr.click:hover td { background: #eceaf6; }
 
@@ -184,11 +184,11 @@ body {
 .sum-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
 /* ── List rows (shared) ── */
-.stop-item { padding: 10px 12px; border-bottom: 1px solid #e0e0e0; cursor: pointer; transition: background 0.1s; }
-.stop-item:hover { background: #eaeaee; }
+.stop-item { padding: 10px 12px; border-bottom: 1px solid var(--c-border); cursor: pointer; transition: background 0.1s; }
+.stop-item:hover { background: var(--c-tab-active-bg); }
 .stop-item.active { background: var(--c-item-active-bg); border-left: 4px solid var(--c-primary); padding-left: 8px; }
-.stop-item.active:hover { background: #e0d7f5; }
-.si-name { font-size: 15px; font-weight: 600; color: #1a1a2e; display: flex; align-items: center; gap: 6px; }
+.stop-item.active:hover { background: var(--c-item-active-bg); }
+.si-name { font-size: 15px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 6px; }
 .si-name .si-dot, .tg-dot, .gi-pog-dot { flex-shrink: 0; }
 .tg-dot, .gi-pog-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
 .si-nsr-link {
@@ -196,8 +196,8 @@ body {
   padding: 1px 6px; border: 1px solid var(--c-accent-muted); border-radius: 4px; white-space: nowrap; flex-shrink: 0;
 }
 .si-nsr-link:hover { background: var(--c-accent-hover); }
-.si-id { font-size: 11px; color: #888; font-family: monospace; margin-top: 2px; }
-.list-more { padding: 10px 12px; font-size: 12px; color: #888; text-align: center; }
+.si-id { font-size: 11px; color: var(--c-muted); font-family: monospace; margin-top: 2px; }
+.list-more { padding: 10px 12px; font-size: 12px; color: var(--c-muted); text-align: center; }
 
 /* ── AltName breakdown ── */
 .si-alt { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; }
@@ -206,9 +206,9 @@ body {
 .alt-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 1px 0; font-size: 12px; }
 .alt-rating { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; cursor: help; }
 .rg { display: block; }
-.si-alt-name { color: #222; }
-.si-lang { color: #999; font-size: 11px; }
-.alt-pct { font-size: 10px; color: #999; font-variant-numeric: tabular-nums; }
+.si-alt-name { color: var(--c-text); }
+.si-lang { color: var(--c-muted); font-size: 11px; }
+.alt-pct { font-size: 10px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
 .alt-flag { font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 6px; white-space: nowrap; }
 .alt-flag.mal { background: #fff3cd; color: #5a4200; }
 .alt-flag.col { background: #f8d7da; color: #721c24; }
@@ -252,6 +252,7 @@ body {
 .pk-field-row  { display:flex;flex-wrap:wrap;gap:4px;margin-top:4px; }
 .pk-field      { font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px; }
 .pk-field-ok   { background:#d1e7dd;color:#0a3622; }
+.pk-field-info { background:#cfe2ff;color:#084298; }
 .pk-field-warn { background:#fff3cd;color:#664d03; }
 .pk-field-err  { background:#f8d7da;color:#721c24; }
 
@@ -268,6 +269,7 @@ body {
 
 /* ── Dark mode overrides ── */
 [data-theme="dark"] .pk-field-ok  { background: #0f4a2a; color: #a3cfbb; }
+[data-theme="dark"] .pk-field-info{ background: #082d60; color: #9ec5fe; }
 [data-theme="dark"] .pk-field-warn{ background: #4a3500; color: #ffda6a; }
 [data-theme="dark"] .pk-field-err { background: #4a1720; color: #f1aeb5; }
 [data-theme="dark"] .pk-car-cnt   { background: #0a2a5e; color: #9ec5fe; }
@@ -277,10 +279,8 @@ body {
 [data-theme="dark"] .sum-pill     { background: var(--c-card-bg); color: var(--c-text); }
 [data-theme="dark"] .sum-pill.active { background: #2d2050; }
 [data-theme="dark"] .region-table tr.click:hover td { background: var(--c-tab-active-bg); }
-[data-theme="dark"] .stop-item:hover { background: var(--c-tab-active-bg); }
 [data-theme="dark"] .lp { background: var(--c-card-bg); color: var(--c-text); }
-[data-theme="dark"] .si-id { color: var(--c-muted); }
-[data-theme="dark"] .stat-lbl { color: var(--c-muted); }
+
 [data-theme="dark"] .sum-label { color: var(--c-muted); }
 [data-theme="dark"] .muted { color: var(--c-secondary); }
 [data-theme="dark"] .pane-top input[type="text"] { background: var(--c-input-bg); color: var(--c-text); border-color: var(--c-border); }
@@ -1001,34 +1001,53 @@ function createRegionFilter() {
 // ── map.js ───────────────────────────────────────────────────────────────────
 
 const BACKGROUNDS = {
-  'Positron (pale)': {
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    opts: { subdomains: 'abcd', maxZoom: 19, attribution: 'OpenStreetMap, CARTO' },
+  'Positron': {
+    light: { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',  attr: 'OpenStreetMap, CARTO' },
+    dark:  { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',   attr: 'OpenStreetMap, CARTO' },
+    opts:  { subdomains: 'abcd', maxZoom: 19 },
   },
   'OpenStreetMap': {
-    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    opts: { maxZoom: 19, attribution: 'OpenStreetMap contributors' },
+    light: { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',              attr: 'OpenStreetMap contributors' },
+    dark:  { url: 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', attr: 'OpenStreetMap, CARTO' },
+    opts:  { subdomains: 'abcd', maxZoom: 19 },
   },
 };
 
 function createMap(elId) {
   const map = L.map(elId, { preferCanvas: true }).setView([64.5, 16.5], 5);
   const layers = {};
-  for (const name of Object.keys(BACKGROUNDS)) {
-    const def = BACKGROUNDS[name];
-    layers[name] = L.tileLayer(def.url, def.opts);
+  let currentBg   = Object.keys(BACKGROUNDS)[0];
+  let currentVariant = 'light';
+
+  function makeLayer(bg, variant) {
+    const def = BACKGROUNDS[bg];
+    return L.tileLayer(def[variant].url, Object.assign({}, def.opts, { attribution: def[variant].attr }));
   }
-  let current = Object.keys(BACKGROUNDS)[0];
-  layers[current].addTo(map);
+
+  for (const name of Object.keys(BACKGROUNDS)) {
+    layers[name] = makeLayer(name, 'light');
+  }
+  layers[currentBg].addTo(map);
 
   return {
     map,
     backgrounds: Object.keys(BACKGROUNDS),
     setBackground: function(name) {
-      if (!layers[name] || name === current) return;
-      map.removeLayer(layers[current]);
+      if (!BACKGROUNDS[name] || name === currentBg) return;
+      map.removeLayer(layers[currentBg]);
       layers[name].addTo(map);
-      current = name;
+      currentBg = name;
+    },
+    setVariant: function(isDark) {
+      const variant = isDark ? 'dark' : 'light';
+      if (variant === currentVariant) return;
+      currentVariant = variant;
+      for (const name of Object.keys(BACKGROUNDS)) {
+        const wasActive = map.hasLayer(layers[name]);
+        map.removeLayer(layers[name]);
+        layers[name] = makeLayer(name, variant);
+        if (wasActive) layers[name].addTo(map);
+      }
     },
     fit: function(coords) {
       const pts = coords.filter(Boolean);
@@ -2219,13 +2238,10 @@ function parkingCompleteness(p) {
   const missing = [], errors = [];
   if (isCar) {
     if (!p.layout)                  missing.push('Layout');
-    if (!p.paymentProcess.length)   missing.push('Payment method');
     if (p.allSpaces === null)        missing.push('No. of spaces');
     if (p.disabledSpaces === null)   missing.push('Disabled spaces');
     if (p.rechargeSpaces === null)   missing.push('Recharge points');
     if (p.totalCapacity === null)    missing.push('Total capacity');
-    if (p.paymentProcess.indexOf('free') !== -1 && p.paymentProcess.length > 1)
-      errors.push('Free + other payment');
     if (p.rechargeSpaces !== null && p.totalCapacity !== null && p.rechargeSpaces > p.totalCapacity)
       errors.push('Recharge > total capacity');
     if (p.allSpaces !== null && p.disabledSpaces !== null && p.totalCapacity !== null &&
@@ -2233,7 +2249,7 @@ function parkingCompleteness(p) {
       errors.push('Total ≠ spaces + disabled');
   }
   if (isBike && p.totalCapacity === null) missing.push('Total capacity');
-  const totalFields = isCar ? 6 : 1;
+  const totalFields = isCar ? 5 : 1;
   return { missing, errors, totalFields, ok: !missing.length && !errors.length };
 }
 
@@ -2419,18 +2435,17 @@ const parking = {
           // Determine which field keys are touched by validation errors
           const errKeys = new Set();
           comp.errors.forEach(function(e) {
-            if (e.indexOf('Free') !== -1)    errKeys.add('payment');
             if (e.indexOf('Recharge') !== -1){ errKeys.add('recharge'); errKeys.add('total'); }
             if (e.indexOf('Total') !== -1)   { errKeys.add('spaces'); errKeys.add('disabled'); errKeys.add('total'); }
           });
-          const pill = function(key, label, value, missing) {
-            const cls = errKeys.has(key) ? 'pk-field-err' : missing ? 'pk-field-warn' : 'pk-field-ok';
+          const pill = function(key, label, value, missing, info) {
+            const cls = errKeys.has(key) ? 'pk-field-err' : (missing && info) ? 'pk-field-info' : missing ? 'pk-field-warn' : 'pk-field-ok';
             return '<span class="pk-field ' + cls + '">' + escHtml(label + ': ' + (missing ? '—' : String(value))) + '</span>';
           };
           html += '<div class="pk-field-row">';
           if (isCar) {
             html += pill('layout',   'Layout',   p.layout ? (PK_LAYOUT_LABEL[p.layout] || p.layout) : '', !p.layout);
-            html += pill('payment',  'Payment',  p.paymentProcess.length ? p.paymentProcess.map(function(v) { return PK_PAY_LABEL[v] || v; }).join(', ') : '', !p.paymentProcess.length);
+            html += pill('payment',  'Payment',  p.paymentProcess.length ? p.paymentProcess.map(function(v) { return PK_PAY_LABEL[v] || v; }).join(', ') : '', !p.paymentProcess.length, true);
             html += pill('spaces',   'Spaces',   p.allSpaces,    p.allSpaces === null);
             html += pill('disabled', 'Disabled', p.disabledSpaces, p.disabledSpaces === null);
             html += pill('recharge', 'EV',       p.rechargeSpaces, p.rechargeSpaces === null);
@@ -2459,8 +2474,8 @@ const parking = {
   pkIcon: function(p, comp, active) {
     const isCar = p.vehicleTypes.indexOf('car') !== -1;
     const fill   = isCar ? '#0d6efd' : '#2a9d8f';
-    const stroke = active ? '#1a1a2e' : !comp.ok ? '#fd7e14' : 'rgba(0,0,0,0.35)';
-    const sw = active ? 2.5 : !comp.ok ? 2 : 1.5;
+    const stroke = active ? '#1a1a2e' : 'rgba(0,0,0,0.35)';
+    const sw = active ? 2.5 : 1.5;
     const r = active ? 10 : 7;
     const size = r * 2 + Math.ceil(sw) * 2 + 4, c = size / 2;
     let shape;
@@ -3283,20 +3298,20 @@ function esc(s) { return (s == null ? '' : s).replace(/&/g, '&amp;').replace(/</
 function attr(s) { return esc(s).replace(/"/g, '&quot;'); }
 
 (function() {
-  const saved = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const dark = saved ? saved === 'dark' : prefersDark;
-  if (dark) { document.documentElement.setAttribute('data-theme', 'dark'); applyTheme(DARK_THEME); }
+  const dark = localStorage.getItem('theme') === 'dark';
+  if (dark) { document.documentElement.setAttribute('data-theme', 'dark'); applyTheme(DARK_THEME); mapApi.setVariant(true); }
   const btn = document.getElementById('btn-theme');
   if (btn) btn.addEventListener('click', function() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     if (isDark) {
       document.documentElement.removeAttribute('data-theme');
       applyTheme(THEME);
+      mapApi.setVariant(false);
       localStorage.setItem('theme', 'light');
     } else {
       document.documentElement.setAttribute('data-theme', 'dark');
       applyTheme(DARK_THEME);
+      mapApi.setVariant(true);
       localStorage.setItem('theme', 'dark');
     }
   });
