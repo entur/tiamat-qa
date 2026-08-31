@@ -380,7 +380,7 @@ body {
 
 <header id="topbar">
   <h1>NSR QA <span>Suite</span></h1>
-  <span id="version">v0.8</span>
+  <span id="version">v0.8.1</span>
   <button id="btn-load" class="tb-btn" data-i18n="btn.load">Load NeTEx file…</button>
   <a id="btn-export" class="tb-btn secondary" target="_blank" rel="noopener" data-i18n="btn.export">Get latest export ↧</a>
   <input id="file-input" type="file" accept=".xml,.zip" hidden/>
@@ -1176,6 +1176,23 @@ function createMap(elId) {
       if (pts.length === 1) map.setView(pts[0], 13);
       else if (pts.length > 1) map.fitBounds(pts, { padding: [40, 40] });
     },
+    // Select a stop: open its popup and, for list selections, centre the map on it.
+    //
+    // Leaflet's popup autoPan nudges the view by the minimum needed to fit the
+    // bubble, and it RE-RUNS on moveend - so it undoes a setView issued either
+    // before or after openPopup(). Ordering cannot win; autoPan has to be off.
+    // It stays on for map clicks, where the marker is already in view and we do
+    // not want the map jumping under the cursor.
+    selectMarker: function(marker, coord, fromMap, minZoom) {
+      if (marker) {
+        const p = marker.getPopup();
+        if (p) p.options.autoPan = !!fromMap;
+        marker.openPopup();
+      }
+      if (!fromMap && coord) {
+        map.setView(coord, Math.max(map.getZoom(), minZoom || 13), { animate: true });
+      }
+    },
   };
 }
 
@@ -1626,7 +1643,7 @@ const altnames = {
     this.ctx.pane.querySelectorAll('.stop-item.active').forEach(function(el) { el.classList.remove('active'); });
     const row = this.ctx.pane.querySelector('.stop-item[data-id="' + CSS.escape(it.stop.id) + '"]');
     if (row) { row.classList.add('active'); row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-    if (it.stop.coord) { if (!fromMap) this.ctx.map.map.setView(it.stop.coord, Math.max(this.ctx.map.map.getZoom(), 13), { animate: true }); if (m) m.openPopup(); }
+    if (it.stop.coord) this.ctx.map.selectMarker(m, it.stop.coord, fromMap);
   },
 };
 
@@ -1848,7 +1865,7 @@ const tags = {
     this.ctx.pane.querySelectorAll('.stop-item.active').forEach(function(el) { el.classList.remove('active'); });
     const row = this.ctx.pane.querySelector('.stop-item[data-id="' + CSS.escape(it.stop.id) + '"]');
     if (row) { row.classList.add('active'); row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-    if (it.stop.coord) { if (!fromMap) this.ctx.map.map.setView(it.stop.coord, Math.max(this.ctx.map.map.getZoom(), 13), { animate: true }); if (m) m.openPopup(); }
+    if (it.stop.coord) this.ctx.map.selectMarker(m, it.stop.coord, fromMap);
   },
 };
 
@@ -2342,10 +2359,7 @@ const names = {
     this.ctx.pane.querySelectorAll('.stop-item.active').forEach(function(el) { el.classList.remove('active'); });
     const row = this.ctx.pane.querySelector('.stop-item[data-id="' + CSS.escape(it.stop.id) + '"]');
     if (row) { row.classList.add('active'); row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-    if (it.stop.coord) {
-      if (!fromMap) this.ctx.map.map.setView(it.stop.coord, Math.max(this.ctx.map.map.getZoom(), 13), { animate: true });
-      if (m) m.openPopup();
-    }
+    if (it.stop.coord) this.ctx.map.selectMarker(m, it.stop.coord, fromMap);
   },
 };
 
@@ -2851,7 +2865,7 @@ const untouched = {
     this.ctx.pane.querySelectorAll('.stop-item.active').forEach(function(el) { el.classList.remove('active'); });
     const row = this.ctx.pane.querySelector('.stop-item[data-id="' + CSS.escape(it.stop.id) + '"]');
     if (row) { row.classList.add('active'); row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-    if (it.stop.coord) { if (!fromMap) this.ctx.map.map.setView(it.stop.coord, Math.max(this.ctx.map.map.getZoom(), 13), { animate: true }); if (m) m.openPopup(); }
+    if (it.stop.coord) this.ctx.map.selectMarker(m, it.stop.coord, fromMap);
   },
 };
 
@@ -3126,7 +3140,7 @@ const recentchanges = {
     this.ctx.pane.querySelectorAll('.stop-item.active').forEach(function(el) { el.classList.remove('active'); });
     const row = this.ctx.pane.querySelector('.stop-item[data-id="' + CSS.escape(it.stop.id) + '"]');
     if (row) { row.classList.add('active'); row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-    if (it.stop.coord) { if (!fromMap) this.ctx.map.map.setView(it.stop.coord, Math.max(this.ctx.map.map.getZoom(), 13), { animate: true }); if (m) m.openPopup(); }
+    if (it.stop.coord) this.ctx.map.selectMarker(m, it.stop.coord, fromMap);
   },
 };
 
@@ -3528,6 +3542,7 @@ applyI18n();
 
 const $ = function(id) { return document.getElementById(id); };
 const mapApi = createMap('map');
+window.__mapApi = mapApi;   // debug hook: inspect the map from the console
 const filter = createRegionFilter();
 
 let model = null;
