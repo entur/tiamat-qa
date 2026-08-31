@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com; style-src 'unsafe-inline' https://unpkg.com; img-src https: data: blob:; connect-src https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com; style-src 'unsafe-inline' https://unpkg.com; img-src https: data: blob:; connect-src 'self' https://api.entur.io">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NSR QA Suite</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -71,6 +71,9 @@ body {
   border-bottom: 3px solid transparent; transition: color 0.12s, border-color 0.12s;
 }
 .tab:hover { color: var(--c-primary); }
+/* Region-filtered row count. Muted so it informs without competing with the label. */
+.tab-n { color: var(--c-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tab.active .tab-n { color: var(--c-primary); }
 .tab.active { color: var(--c-primary); border-bottom-color: var(--c-primary); background: var(--c-tab-active-bg); }
 .tab:disabled { color: #bbb; cursor: not-allowed; }
 
@@ -219,12 +222,12 @@ body {
 .stat-grid.compact .stat-num { font-size: 17px; }
 .tg-line { margin-top: 5px; font-size: 12px; line-height: 1.4; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .tg-name { font-size: 10px; font-weight: 700; color: #fff; padding: 1px 7px; border-radius: 8px; white-space: nowrap; }
-.tg-age { font-size: 11px; color: #555; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tg-age { font-size: 11px; color: var(--c-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
 .tg-resolved { font-size: 10px; color: #198754; font-weight: 600; }
-.tg-comment { flex-basis: 100%; color: #333; padding-left: 2px; }
+.tg-comment { flex-basis: 100%; color: var(--c-text); padding-left: 2px; }
 
 /* ── GOSP ── */
-.gi-purpose { font-size: 12px; color: #555; margin-top: 3px; }
+.gi-purpose { font-size: 12px; color: var(--c-secondary); margin-top: 3px; }
 .gi-stats { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
 .badge { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 10px; font-weight: 700; white-space: nowrap; }
 .b-total { background: #e0e0e0; color: #444; }
@@ -233,7 +236,7 @@ body {
 .b-warn { background: #fff3cd; color: #5a4200; }
 
 /* ── Names ── */
-.nm-detail { font-size: 11px; color: #555; line-height: 1.5; margin-top: 4px; }
+.nm-detail { font-size: 11px; color: var(--c-secondary); line-height: 1.5; margin-top: 4px; }
 
 /* ── Parking ── */
 .pk-type-sq  { display:inline-block;width:11px;height:11px;border-radius:2px;flex-shrink:0; }
@@ -260,10 +263,27 @@ body {
 .rc-new { font-size: 10px; font-weight: 700; color: #fff; background: var(--c-danger); padding: 0 5px; border-radius: 6px; vertical-align: middle; }
 
 /* ── Popups ── */
+/* Leaflet's own popup chrome must be themed, not just our inner .lp div -
+   otherwise dark mode shows a white frame around a dark box. */
 .leaflet-popup-content { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+.leaflet-popup-content-wrapper {
+  background: var(--c-card-bg); color: var(--c-text);
+  box-shadow: 0 3px 14px rgba(0,0,0,0.3);
+}
+.leaflet-popup-tip { background: var(--c-card-bg); }
+.leaflet-popup-close-button { color: var(--c-muted) !important; }
+.leaflet-popup-close-button:hover { color: var(--c-text) !important; }
+.leaflet-tooltip {
+  background: var(--c-card-bg); color: var(--c-text);
+  border: 1px solid var(--c-border); box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.leaflet-tooltip-top::before { border-top-color: var(--c-card-bg); }
+.leaflet-tooltip-bottom::before { border-bottom-color: var(--c-card-bg); }
+.leaflet-tooltip-left::before { border-left-color: var(--c-card-bg); }
+.leaflet-tooltip-right::before { border-right-color: var(--c-card-bg); }
 .lp { min-width: 220px; max-width: 320px; }
 .lp-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
-.lp-id { font-family: monospace; font-size: 12px; color: #666; margin-bottom: 6px; }
+.lp-id { font-family: monospace; font-size: 12px; color: var(--c-muted); margin-bottom: 6px; }
 .lp-ok { color: var(--c-ok); font-weight: 600; font-size: 13px; margin-top: 4px; }
 .lp-bad { color: var(--c-danger); font-weight: 600; font-size: 13px; margin-top: 4px; }
 
@@ -279,7 +299,6 @@ body {
 [data-theme="dark"] .sum-pill     { background: var(--c-card-bg); color: var(--c-text); }
 [data-theme="dark"] .sum-pill.active { background: #2d2050; }
 [data-theme="dark"] .region-table tr.click:hover td { background: var(--c-tab-active-bg); }
-[data-theme="dark"] .lp { background: var(--c-card-bg); color: var(--c-text); }
 
 [data-theme="dark"] .sum-label { color: var(--c-muted); }
 [data-theme="dark"] .muted { color: var(--c-secondary); }
@@ -290,13 +309,78 @@ body {
 [data-theme="dark"] .pk-detail-list { border-top-color: var(--c-border); }
 [data-theme="dark"] .name-row     { border-bottom-color: var(--c-border); }
 [data-theme="dark"] .tg-row       { border-bottom-color: var(--c-border); }
+
+/* ── Timetable lookup (live journey planner) — floats on the map ── */
+#btn-timetable {
+  position: absolute; top: 12px; right: 12px; z-index: 1550;
+  font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 6px;
+  border: 1px solid var(--c-border); cursor: pointer;
+  background: var(--c-card-bg); color: var(--c-text);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+}
+#btn-timetable:hover { border-color: var(--c-primary); color: var(--c-primary); }
+#btn-timetable.on { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+#btn-timetable.hidden { display: none; }
+#tt-panel {
+  position: absolute; top: 12px; right: 12px; z-index: 1600;
+  width: 440px; max-width: calc(100% - 24px); max-height: calc(100% - 24px);
+  display: flex; flex-direction: column;
+  background: var(--c-card-bg); color: var(--c-text);
+  border: 1px solid var(--c-border); border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.28);
+}
+#tt-panel.hidden { display: none; }
+#tt-head {
+  flex-shrink: 0; display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; border-bottom: 1px solid var(--c-border);
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--c-muted);
+}
+#tt-head #tt-title { flex: 1; }
+#tt-close { border: none; background: transparent; color: var(--c-muted); cursor: pointer; font-size: 14px; line-height: 1; }
+#tt-close:hover { color: var(--c-text); }
+#tt-body { overflow-y: auto; padding: 10px 12px; font-size: 12px; }
+.tt-stop { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.tt-id { font-family: monospace; font-size: 10.5px; color: var(--c-muted); word-break: break-all; }
+.tt-btn {
+  font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 5px;
+  border: 1px solid var(--c-primary); background: var(--c-primary); color: #fff; cursor: pointer;
+}
+.tt-btn.ghost { background: transparent; color: var(--c-primary); }
+.tt-btn:disabled { opacity: 0.5; cursor: default; }
+.tt-note { font-size: 11px; color: var(--c-muted); line-height: 1.55; }
+.tt-err { font-size: 11px; color: #b02a37; line-height: 1.55; word-break: break-word; }
+[data-theme="dark"] .tt-err { color: #f1aeb5; }
+.tt-quay { border-top: 1px solid var(--c-border); padding: 8px 0; }
+.tt-quay-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+.tt-code {
+  font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px;
+  background: var(--c-primary); color: #fff; flex-shrink: 0;
+}
+.tt-code.none { background: var(--c-muted); }
+.tt-lines { display: flex; flex-wrap: wrap; gap: 4px; }
+.tt-line {
+  font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 8px;
+  background: var(--c-item-active-bg); color: var(--c-text);
+}
+.tt-auth { font-size: 10px; color: var(--c-muted); }
+.tt-sj { border-top: 1px dashed var(--c-border); padding: 5px 0 5px 8px; }
+.tt-sj-top { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.tt-sj-code { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tt-dates { font-size: 10.5px; color: var(--c-secondary); font-variant-numeric: tabular-nums; }
+.tt-dates b { color: var(--c-text); }
+.tt-all-dates { font-family: monospace; font-size: 10px; color: var(--c-muted); line-height: 1.5; margin-top: 3px; word-break: break-all; }
+#tt-body input[type="text"] {
+  width: 100%; padding: 5px 7px; border: 1px solid var(--c-border);
+  border-radius: 4px; font-size: 12px; background: var(--c-input-bg); color: var(--c-text);
+}
   </style>
 </head>
 <body>
 
 <header id="topbar">
   <h1>NSR QA <span>Suite</span></h1>
-  <span id="version">v0.7</span>
+  <span id="version">v0.8</span>
   <button id="btn-load" class="tb-btn" data-i18n="btn.load">Load NeTEx file…</button>
   <a id="btn-export" class="tb-btn secondary" target="_blank" rel="noopener" data-i18n="btn.export">Get latest export ↧</a>
   <input id="file-input" type="file" accept=".xml,.zip" hidden/>
@@ -326,6 +410,21 @@ body {
       </div>
     </div>
     <div id="map"></div>
+
+    <!-- Live journey-planner lookup. Floats on the map, and only exists while a
+         stop place is selected - there is deliberately no way to query an
+         arbitrary id. Opening the panel performs the query. -->
+    <button id="btn-timetable" class="hidden" title="Timetable data for the selected stop">
+      ▤ <span data-i18n="btn.timetable">Timetable</span>
+    </button>
+    <aside id="tt-panel" class="hidden">
+      <div id="tt-head">
+        <span id="tt-title" data-i18n="tt.title">Timetable lookup</span>
+        <button id="tt-close" title="Close">✕</button>
+      </div>
+      <div id="tt-body"></div>
+    </aside>
+
     <div id="overlay">
       <div class="ov-card">
         <div class="ov-title">Processing NeTEx export…</div>
@@ -376,6 +475,8 @@ const STRINGS = {
   en: {
     'btn.load':           'Load NeTEx file…',
     'btn.export':         'Get latest export ↧',
+    'btn.timetable':      'Timetable',
+    'tt.title':           'Timetable lookup',
     'status.empty':       'No file loaded',
     'region.county':      'All counties',
     'region.muni':        'All municipalities',
@@ -422,14 +523,16 @@ const STRINGS = {
     'welcome.pk':         'parking facility explorer with completeness scoring',
     'welcome.un':         'stops never edited since 2017',
     'welcome.rc':         'stops edited in the last 30 days',
-    'welcome.new':        'What’s new in v0.7',
-    'welcome.new1':       'Parking tab — stop-centric explorer with car / bike visuals',
-    'welcome.new2':       'Completeness scoring for all 6 car parking fields',
-    'welcome.new3':       'Color-coded field pills: green = ok, amber = missing, red = error',
+    'welcome.new':        'What’s new in v0.8',
+    'welcome.new1':       'Timetable lookup — ask the journey planner which lines and journeys use a stop',
+    'welcome.new2':       'Drill down per quay to service journeys, their codes and active dates',
+    'welcome.new3':       'New keyless map tiles (CARTO now requires an API key)',
   },
   no: {
     'btn.load':           'Last inn NeTEx-fil…',
     'btn.export':         'Hent nyeste eksport ↧',
+    'btn.timetable':      'Rutedata',
+    'tt.title':           'Oppslag i ruteplanlegger',
     'status.empty':       'Ingen fil lastet inn',
     'region.county':      'Alle fylker',
     'region.muni':        'Alle kommuner',
@@ -476,10 +579,10 @@ const STRINGS = {
     'welcome.pk':         'parkeringsutforsker med fullstendighetsmåling',
     'welcome.un':         'stopp aldri redigert siden 2017',
     'welcome.rc':         'stopp redigert de siste 30 dagene',
-    'welcome.new':        'Nytt i v0.7',
-    'welcome.new1':       'Parkeringsfane — stoppsentrisk utforsker med bil / sykkel-visuals',
-    'welcome.new2':       'Fullstendighetsscore for alle 6 bilparkeringsfelt',
-    'welcome.new3':       'Fargekodede feltpiller: grønn = ok, gul = mangler, rød = feil',
+    'welcome.new':        'Nytt i v0.8',
+    'welcome.new1':       'Rutedata-oppslag — spør ruteplanleggeren hvilke linjer og turer som bruker et stoppested',
+    'welcome.new2':       'Bor ned per plattform til enkeltturer, koder og aktive datoer',
+    'welcome.new3':       'Nye karttiles uten API-nøkkel (CARTO krever nå nøkkel)',
   },
 };
 
@@ -1000,16 +1103,27 @@ function createRegionFilter() {
 
 // ── map.js ───────────────────────────────────────────────────────────────────
 
+// CARTO/Positron began requiring an API key and now serves tiles watermarked
+// "API KEY REQUIRED", so it was replaced. Esri's Canvas basemaps are keyless and
+// give the same pale look, but split base and labels into two layers - hence
+// `urls` is a list stacked in order. maxNativeZoom lets Leaflet upscale past the
+// provider's deepest tile instead of showing blank.
+const ESRI = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+const ESRI_ATTR = 'Esri, HERE, Garmin, OpenStreetMap contributors';
 const BACKGROUNDS = {
-  'Positron': {
-    light: { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',  attr: 'OpenStreetMap, CARTO' },
-    dark:  { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',   attr: 'OpenStreetMap, CARTO' },
-    opts:  { subdomains: 'abcd', maxZoom: 19 },
+  'Grey (pale)': {
+    light: { urls: [ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                    ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'], attr: ESRI_ATTR },
+    dark:  { urls: [ESRI + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                    ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],  attr: ESRI_ATTR },
+    opts:  { maxNativeZoom: 16, maxZoom: 19 },
   },
   'OpenStreetMap': {
-    light: { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',              attr: 'OpenStreetMap contributors' },
-    dark:  { url: 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', attr: 'OpenStreetMap, CARTO' },
-    opts:  { subdomains: 'abcd', maxZoom: 19 },
+    light: { urls: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], attr: 'OpenStreetMap contributors' },
+    // OSM publishes no dark style, so dark mode falls back to Esri's dark canvas
+    dark:  { urls: [ESRI + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                    ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],  attr: ESRI_ATTR },
+    opts:  { maxNativeZoom: 16, maxZoom: 19 },
   },
 };
 
@@ -1019,9 +1133,17 @@ function createMap(elId) {
   let currentBg   = Object.keys(BACKGROUNDS)[0];
   let currentVariant = 'light';
 
+  // A background may need several stacked tile layers, so each entry is a group.
   function makeLayer(bg, variant) {
     const def = BACKGROUNDS[bg];
-    return L.tileLayer(def[variant].url, Object.assign({}, def.opts, { attribution: def[variant].attr }));
+    const v = def[variant];
+    const opts = Object.assign({}, def.opts);
+    const group = L.layerGroup();
+    v.urls.forEach(function(u, i) {
+      // attribute once, on the base layer only
+      L.tileLayer(u, Object.assign({}, opts, i === 0 ? { attribution: v.attr } : {})).addTo(group);
+    });
+    return group;
   }
 
   for (const name of Object.keys(BACKGROUNDS)) {
@@ -2813,6 +2935,7 @@ const recentchanges = {
       ctx.pane.querySelectorAll('#rc-window button').forEach(function(x) { x.classList.toggle('active', x.dataset.win === self.window); });
       self._regionKey = null; // force refit on window change
       self.render();
+      updateTabCounts();      // this tool's count depends on the window
     });
     ctx.pane.querySelector('#rc-search').addEventListener('input', debounce(function() { self.render(); }, 150));
     ctx.pane.querySelector('#rc-sort').addEventListener('change', function(e) { self.sort = e.target.value; self.renderList(); });
@@ -3006,6 +3129,360 @@ const recentchanges = {
     if (it.stop.coord) { if (!fromMap) this.ctx.map.map.setView(it.stop.coord, Math.max(this.ctx.map.map.getZoom(), 13), { animate: true }); if (m) m.openPopup(); }
   },
 };
+
+// ── timetable.js ─────────────────────────────────────────────────────────────
+// Live journey-planner lookup for one stop place. Deliberately manual: nothing is
+// queried until the user asks, so the tool stays usable with no network and never
+// fires a request per selection.
+//
+// NOTE ON QUOTA: the gateway matches ET-Client-Name buckets by SUBSTRING, so an
+// "entur-" prefix lands in Entur's partner quota rather than the `others` tier.
+// That is intentional here - this IS an Entur tool - but it is a real choice.
+const JP = {
+  url: 'https://api.entur.io/journey-planner/v3/graphql',
+  clientName: 'entur-tiamat-qa',
+  renderCap: 200,          // service journeys drawn per quay before truncating
+};
+
+async function jpQuery(query, variables) {
+  const res = await fetch(JP.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'ET-Client-Name': JP.clientName },
+    body: JSON.stringify({ query: query, variables: variables || {} }),
+    mode: 'cors', credentials: 'omit',
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + res.statusText);
+  const json = await res.json();
+  // GraphQL reports failures inside a 200 response
+  if (json.errors && json.errors.length) {
+    throw new Error(json.errors.map(function(e) { return e.message; }).join(' · '));
+  }
+  return json.data;
+}
+
+const Q_STOP_LINES = `query ($id: String!) {
+  stopPlace(id: $id) {
+    id
+    name
+    quays {
+      id
+      publicCode
+      lines {
+        id
+        publicCode
+        name
+        transportMode
+        authority { id name }
+      }
+    }
+  }
+}`;
+
+const Q_QUAY_JOURNEYS = `query ($id: String!) {
+  quay(id: $id) {
+    id
+    publicCode
+    stopPlace { id name }
+    journeyPatterns {
+      serviceJourneys {
+        id
+        transportMode
+        publicCode
+        privateCode
+        activeDates
+        line { id publicCode name transportMode }
+      }
+    }
+  }
+}`;
+
+const tt = {
+  open: false,
+  stopId: null,
+  data: null,          // stop-level response
+  journeys: {},        // quayId -> { loading, error, list }
+  expanded: {},        // serviceJourney id -> show all dates
+  view: 'stop',        // 'stop' | 'quay' - one level at a time
+  quayId: null,        // the quay being drilled into
+};
+
+// The panel works from whichever tab is active. Tools keep their own activeId, and
+// the Groups tab holds a GroupOfStopPlaces id, so validate against the model
+// rather than trusting the value to be a stop place.
+function ttSelectedStopId() {
+  if (!model || !activeTab || !activeTab.activeId) return null;
+  return model.stops.has(activeTab.activeId) ? activeTab.activeId : null;
+}
+
+// Renders the lines belonging to one quay, plus its authorities.
+function ttRenderLines(lines) {
+  if (!lines || !lines.length) return '<div class="tt-note">no lines</div>';
+  let h = '<div class="tt-lines">';
+  lines.forEach(function(l) {
+    h += '<span class="tt-line" title="' + attr((l.name || '') + ' — ' + (l.authority ? l.authority.name : '')) + '">'
+       + escHtml(l.publicCode || l.id) + '</span>';
+  });
+  h += '</div>';
+  const auths = {};
+  lines.forEach(function(l) { if (l.authority) auths[l.authority.name] = 1; });
+  const an = Object.keys(auths);
+  if (an.length) h += '<div class="tt-auth">' + escHtml(an.join(', ')) + '</div>';
+  return h;
+}
+
+function ttRender() {
+  const body = $('tt-body');
+  const sel = tt.stopId;
+
+  // The button only exists while a stop is selected, so this is a transient state
+  // (e.g. the selection was cleared while the panel was open).
+  if (!sel) {
+    body.innerHTML = '<div class="tt-note">No stop place selected.</div>';
+    return;
+  }
+
+  // Two levels: the stop place, and one quay drilled into. Never both at once -
+  // going down replaces the view, and Back returns.
+  if (tt.view === 'quay' && tt.quayId) ttRenderQuayView();
+  else ttRenderStopView();
+
+  // date expand/collapse links exist in the quay view
+  body.querySelectorAll('[data-sj]').forEach(function(el) {
+    el.addEventListener('click', function(e) {
+      e.preventDefault();
+      const id = el.getAttribute('data-sj');
+      tt.expanded[id] = !tt.expanded[id];
+      ttRender();
+    });
+  });
+}
+
+function ttRenderStopView() {
+  const body = $('tt-body');
+  const sel = tt.stopId;
+  const local = model && model.stops.get(sel);
+  let h = '';
+
+  h += '<div class="tt-stop">' + escHtml(tt.data ? (tt.data.name || sel) : (local ? local.name : sel)) + '</div>';
+  h += '<div class="tt-id">' + escHtml(sel) + '</div>';
+
+  if (!tt.data) {
+    h += tt.loading
+      ? '<div class="tt-note" style="margin-top:10px">Asking the journey planner…</div>'
+      : '<div class="tt-note" style="margin-top:10px">—</div>';
+    if (tt.error) h += '<div class="tt-err" style="margin-top:8px">' + escHtml(tt.error) + '</div>';
+    body.innerHTML = h;
+    return;
+  }
+
+  const quays = tt.data.quays || [];
+  const nLines = new Set();
+  quays.forEach(function(q) { (q.lines || []).forEach(function(l) { nLines.add(l.id); }); });
+  h += '<div class="tt-note" style="margin:6px 0 2px">'
+     + quays.length + ' quay' + (quays.length === 1 ? '' : 's') + ' · '
+     + nLines.size + ' distinct line' + (nLines.size === 1 ? '' : 's')
+     + (nLines.size === 0 ? ' — <b>nothing serves this stop</b>' : '') + '</div>';
+
+  quays.forEach(function(q) {
+    h += '<div class="tt-quay">';
+    h += '<div class="tt-quay-head">'
+       + '<span class="tt-code' + (q.publicCode ? '' : ' none') + '">'
+       + escHtml(q.publicCode || '—') + '</span>'
+       + '<span class="tt-id" style="flex:1">' + escHtml(q.id) + '</span>'
+       + '<button class="tt-btn ghost" data-quay="' + attr(q.id) + '">Journeys →</button>'
+       + '</div>';
+    h += ttRenderLines(q.lines);
+    h += '</div>';
+  });
+
+  body.innerHTML = h;
+  body.querySelectorAll('button[data-quay]').forEach(function(b) {
+    b.addEventListener('click', function() { ttOpenQuay(b.getAttribute('data-quay')); });
+  });
+}
+
+function ttRenderQuayView() {
+  const body = $('tt-body');
+  const qid = tt.quayId;
+  const quay = (tt.data && (tt.data.quays || []).find(function(q) { return q.id === qid; })) || null;
+  const jr = tt.journeys[qid] || {};
+  let h = '';
+
+  h += '<div style="margin-bottom:8px"><button class="tt-btn ghost" id="tt-back">← Back to stop place</button></div>';
+  h += '<div class="tt-stop">' + escHtml((tt.data && tt.data.name) || tt.stopId) + '</div>';
+  h += '<div class="tt-quay-head" style="margin-top:6px">'
+     + '<span class="tt-code' + (quay && quay.publicCode ? '' : ' none') + '">'
+     + escHtml((quay && quay.publicCode) || '—') + '</span>'
+     + '<span class="tt-id" style="flex:1">' + escHtml(qid) + '</span>'
+     + '</div>';
+  if (quay) h += ttRenderLines(quay.lines);
+
+  if (jr.loading)      h += '<div class="tt-note" style="margin-top:8px">Loading journeys…</div>';
+  else if (jr.error)   h += '<div class="tt-err" style="margin-top:8px">' + escHtml(jr.error) + '</div>';
+  else if (jr.list)    h += ttRenderJourneys(qid, jr.list);
+
+  body.innerHTML = h;
+  const back = $('tt-back');
+  if (back) back.addEventListener('click', ttBackToStop);
+}
+
+function ttOpenQuay(quayId) {
+  tt.view = 'quay';
+  tt.quayId = quayId;
+  $('tt-body').scrollTop = 0;
+  // reuse a previous fetch for this quay rather than re-querying
+  if (tt.journeys[quayId] && tt.journeys[quayId].list) ttRender();
+  else ttLoadJourneys(quayId);
+}
+
+function ttBackToStop() {
+  tt.view = 'stop';
+  tt.quayId = null;
+  $('tt-body').scrollTop = 0;
+  ttRender();
+}
+
+function ttRenderJourneys(quayId, list) {
+  if (!list.length) return '<div class="tt-note">no service journeys call at this quay</div>';
+  // group by line so "which of my journeys touches this stop" is answerable
+  const byLine = new Map();
+  list.forEach(function(sj) {
+    const k = sj.line ? (sj.line.publicCode || sj.line.id) : '(no line)';
+    if (!byLine.has(k)) byLine.set(k, []);
+    byLine.get(k).push(sj);
+  });
+  let h = '<div class="tt-note" style="margin-top:6px">' + list.length.toLocaleString()
+        + ' service journey' + (list.length === 1 ? '' : 's') + ' in ' + byLine.size + ' line'
+        + (byLine.size === 1 ? '' : 's') + '</div>';
+  let drawn = 0;
+  byLine.forEach(function(sjs, lineKey) {
+    h += '<div style="margin-top:5px"><span class="tt-line">' + escHtml(lineKey) + '</span> '
+       + '<span class="tt-auth">' + sjs.length + ' journeys</span></div>';
+    sjs.forEach(function(sj) {
+      if (drawn >= JP.renderCap) return;
+      drawn++;
+      const dates = sj.activeDates || [];
+      const sorted = dates.slice().sort();
+      h += '<div class="tt-sj">';
+      h += '<div class="tt-sj-top">';
+      if (sj.publicCode)  h += '<span class="tt-sj-code">' + escHtml(sj.publicCode) + '</span>';
+      if (sj.privateCode) h += '<span class="tt-auth">priv ' + escHtml(sj.privateCode) + '</span>';
+      if (sj.transportMode) h += '<span class="tt-auth">' + escHtml(sj.transportMode) + '</span>';
+      h += '</div>';
+      h += '<div class="tt-id">' + escHtml(sj.id) + '</div>';
+      h += '<div class="tt-dates">'
+         + (sorted.length
+             ? '<b>' + sorted.length + '</b> active date' + (sorted.length === 1 ? '' : 's')
+               + ' · ' + escHtml(sorted[0]) + ' → ' + escHtml(sorted[sorted.length - 1])
+               + ' <a href="#" data-sj="' + attr(sj.id) + '" style="color:var(--c-primary)">'
+               + (tt.expanded[sj.id] ? 'hide' : 'show all') + '</a>'
+             : '<b>no active dates</b> — not running')
+         + '</div>';
+      if (tt.expanded[sj.id] && sorted.length) {
+        h += '<div class="tt-all-dates">' + sorted.map(escHtml).join(' ') + '</div>';
+      }
+      h += '</div>';
+    });
+  });
+  if (list.length > drawn) {
+    h += '<div class="tt-note" style="margin-top:5px">showing first ' + drawn
+       + ' of ' + list.length.toLocaleString() + ' — narrow by quay.</div>';
+  }
+  return h;
+}
+
+// Sequence guard: clicking through a list fires several loads, and responses can
+// arrive out of order. Only the newest request is allowed to write to state.
+let ttSeq = 0;
+
+async function ttLoadStop() {
+  const id = tt.stopId;
+  if (!id) return;
+  const mySeq = ++ttSeq;
+  tt.error = null;
+  tt.loading = true;
+  tt.data = null;
+  tt.journeys = {};
+  // a new stop invalidates any quay we had drilled into
+  tt.view = 'stop';
+  tt.quayId = null;
+  ttRender();
+  try {
+    const d = await jpQuery(Q_STOP_LINES, { id: id });
+    if (mySeq !== ttSeq) return;                  // a newer selection won
+    if (!d || !d.stopPlace) {
+      tt.error = 'The journey planner does not know this stop place — it may have no timetable data at all.';
+      tt.data = null;
+    } else {
+      tt.data = d.stopPlace;
+    }
+  } catch (e) {
+    if (mySeq !== ttSeq) return;
+    tt.error = e.message || String(e);
+    tt.data = null;
+  }
+  tt.loading = false;
+  ttRender();
+}
+
+async function ttLoadJourneys(quayId) {
+  tt.journeys[quayId] = { loading: true };
+  ttRender();
+  try {
+    const d = await jpQuery(Q_QUAY_JOURNEYS, { id: quayId });
+    const jps = (d && d.quay && d.quay.journeyPatterns) || [];
+    const seen = new Set();
+    const list = [];
+    jps.forEach(function(jp) {
+      (jp.serviceJourneys || []).forEach(function(sj) {
+        if (sj && sj.id && !seen.has(sj.id)) { seen.add(sj.id); list.push(sj); }
+      });
+    });
+    tt.journeys[quayId] = { list: list };
+  } catch (e) {
+    tt.journeys[quayId] = { error: e.message || String(e) };
+  }
+  ttRender();
+}
+
+function ttSetOpen(open) {
+  tt.open = open;
+  $('tt-panel').classList.toggle('hidden', !open);
+  $('btn-timetable').classList.toggle('on', open);
+  if (open) {
+    tt.stopId = ttSelectedStopId();
+    ttLoadStop();          // opening IS the request
+  } else {
+    ttSeq++;               // orphan any in-flight response
+    tt.loading = false;
+  }
+}
+
+// Tools each keep their own activeId and there is no shared selection event, so
+// the selection is watched rather than hooked. Cheap (one string compare) and it
+// works for every tab, including ones added later.
+let ttPendingTimer = null;
+function ttWatchSelection() {
+  const sel = ttSelectedStopId();
+
+  // the button exists only while a stop place is selected
+  const btn = $('btn-timetable');
+  btn.classList.toggle('hidden', !sel);
+
+  if (!sel) {
+    if (tt.open) { tt.stopId = null; ttSetOpen(false); }
+    return;
+  }
+  if (sel === tt.stopId) return;
+
+  tt.stopId = sel;
+  if (!tt.open) return;
+
+  // Debounced: clicking down a list would otherwise fire a request per row.
+  if (ttPendingTimer) clearTimeout(ttPendingTimer);
+  ttPendingTimer = setTimeout(function() { ttPendingTimer = null; ttLoadStop(); }, 400);
+  ttRender();              // show the new stop's name immediately
+}
 
 // ── app.js ───────────────────────────────────────────────────────────────────
 
@@ -3216,11 +3693,20 @@ function initData(fileName) {
     pane.dataset.tool = tool.id;
     sidebar.appendChild(pane);
 
+    // Label and count are separate spans: applyI18n() rewrites the element
+    // carrying data-i18n, so a count baked into the button text would be wiped
+    // on every language switch.
     const tab = document.createElement('button');
     tab.className = 'tab';
-    tab.textContent = t('tab.' + tool.id);
     tab.dataset.tool = tool.id;
-    tab.dataset.i18n = 'tab.' + tool.id;
+    const tabLbl = document.createElement('span');
+    tabLbl.dataset.i18n = 'tab.' + tool.id;
+    tabLbl.textContent = t('tab.' + tool.id);
+    const tabCnt = document.createElement('span');
+    tabCnt.className = 'tab-n';
+    tab.appendChild(tabLbl);
+    tab.appendChild(tabCnt);
+    tool._tabCount = tabCnt;
     tab.addEventListener('click', (function(tool2) {
       return function() {
         if (tool2.id === 'untouched' && tool2.items) {
@@ -3249,6 +3735,7 @@ function initData(fileName) {
 
   const total = model.stops.size.toLocaleString();
   setStatus(fileName + ' — ' + total + ' stops, ' + model.gosps.length.toLocaleString() + ' groups, ' + regions.countyList.length + ' counties');
+  updateTabCounts();
   activate(TOOLS[0]);
 }
 
@@ -3263,7 +3750,24 @@ function syncMuniOptions(countyRef) {
 
 function applyRegion(county, muni) {
   filter.set(county, muni);
+  updateTabCounts();
   if (activeTab) activeTab.render();
+}
+
+// Per-tab badge: how many rows that tab would list under the current region
+// filter. Uses each tool's inRegion() - the region-filtered set BEFORE in-tab
+// search and chip filters - so the badge reflects the region, not the user's
+// current filtering inside the tab. Overview has no items and gets no badge.
+function updateTabCounts() {
+  if (!model) return;
+  for (const tool of TOOLS) {
+    if (!tool._tabCount) continue;
+    let n = null;
+    if (typeof tool.inRegion === 'function' && tool._ctx) {
+      try { n = tool.inRegion().length; } catch (e) { n = null; }
+    }
+    tool._tabCount.textContent = (n == null) ? '' : ' (' + n.toLocaleString() + ')';
+  }
 }
 
 function setRegion(county, muni) {
@@ -3315,6 +3819,14 @@ function attr(s) { return esc(s).replace(/"/g, '&quot;'); }
       localStorage.setItem('theme', 'dark');
     }
   });
+})();
+
+(function() {
+  const b = document.getElementById('btn-timetable');
+  if (b) b.addEventListener('click', function() { ttSetOpen(!tt.open); });
+  const c = document.getElementById('tt-close');
+  if (c) c.addEventListener('click', function() { ttSetOpen(false); });
+  setInterval(ttWatchSelection, 300);
 })();
 
 (function() {
