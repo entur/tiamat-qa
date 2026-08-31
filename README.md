@@ -5,6 +5,10 @@ A browser-based quality-assurance suite for **Entur National Stop Register (NSR)
 It supersedes the earlier single-purpose tools (`gosp-qa`, `alternativename-qa`) by consuming the **same source file** they would and running every check from one upload.
 
 ---
+## Where is it?
+https://entur.github.io/tiamat-qa/
+
+---
 
 ## What's in it
 
