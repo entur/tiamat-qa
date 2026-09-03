@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com; style-src 'unsafe-inline' https://unpkg.com; img-src https: data: blob:; connect-src 'self' https://api.entur.io">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NSR QA Suite</title>
+  <title>StopPlace Registry QA</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
         crossorigin="anonymous"/>
@@ -194,11 +194,11 @@ body {
 .si-name { font-size: 15px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 6px; }
 .si-name .si-dot, .tg-dot, .gi-pog-dot { flex-shrink: 0; }
 .tg-dot, .gi-pog-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-.si-nsr-link {
+.si-reg-link {
   margin-left: auto; font-size: 11px; font-weight: 600; color: var(--c-accent); text-decoration: none;
   padding: 1px 6px; border: 1px solid var(--c-accent-muted); border-radius: 4px; white-space: nowrap; flex-shrink: 0;
 }
-.si-nsr-link:hover { background: var(--c-accent-hover); }
+.si-reg-link:hover { background: var(--c-accent-hover); }
 .si-id { font-size: 11px; color: var(--c-muted); font-family: monospace; margin-top: 2px; }
 .list-more { padding: 10px 12px; font-size: 12px; color: var(--c-muted); text-align: center; }
 
@@ -310,6 +310,47 @@ body {
 [data-theme="dark"] .name-row     { border-bottom-color: var(--c-border); }
 [data-theme="dark"] .tg-row       { border-bottom-color: var(--c-border); }
 
+/* ── ZIP entry chooser ── */
+.zip-dlg {
+  background: var(--c-card-bg); color: var(--c-text); border-radius: 10px;
+  padding: 24px 28px; min-width: 380px; max-width: 560px;
+  box-shadow: 0 8px 36px rgba(0,0,0,0.34);
+}
+.zip-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.zip-msg { font-size: 13px; color: var(--c-secondary); line-height: 1.6; margin-bottom: 14px; }
+.zip-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+.zip-pick {
+  display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; cursor: pointer;
+  padding: 9px 12px; border-radius: 7px; border: 1px solid var(--c-border);
+  background: var(--c-bg); color: var(--c-text); font-size: 13px;
+}
+.zip-pick:hover { border-color: var(--c-primary); background: var(--c-item-active-bg); }
+.zip-name { flex: 1; font-family: monospace; font-size: 12px; word-break: break-all; }
+.zip-size { color: var(--c-muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ── Overview: step back up the region hierarchy ── */
+#ov-up { padding: 6px 12px 0; }
+#ov-up:empty { display: none; }
+.ov-up-btn {
+  font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 11px; cursor: pointer;
+  border: 1px solid var(--c-border); background: var(--c-card-bg); color: var(--c-secondary);
+}
+.ov-up-btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+
+/* ── Export menu (one entry per registry) ── */
+#export-wrap { position: relative; display: inline-block; }
+#export-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 1700; min-width: 190px;
+  background: var(--c-card-bg); border: 1px solid var(--c-border); border-radius: 7px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.26); padding: 4px; display: flex; flex-direction: column;
+}
+#export-menu.hidden { display: none; }
+#export-menu a {
+  font-size: 12px; padding: 6px 9px; border-radius: 5px; color: var(--c-text);
+  text-decoration: none; white-space: nowrap;
+}
+#export-menu a:hover { background: var(--c-item-active-bg); color: var(--c-primary); }
+
 /* ── Timetable lookup (live journey planner) — floats on the map ── */
 #btn-timetable {
   position: absolute; top: 12px; right: 12px; z-index: 1550;
@@ -379,10 +420,14 @@ body {
 <body>
 
 <header id="topbar">
-  <h1>NSR QA <span>Suite</span></h1>
-  <span id="version">v0.8.1</span>
+  <h1>StopPlace Registry <span>QA</span></h1>
+  <span id="version">v0.9.0</span>
   <button id="btn-load" class="tb-btn" data-i18n="btn.load">Load NeTEx file…</button>
-  <a id="btn-export" class="tb-btn secondary" target="_blank" rel="noopener" data-i18n="btn.export">Get latest export ↧</a>
+  <!-- Several registries publish their own export, so this is a menu, not a link. -->
+  <div id="export-wrap">
+    <button id="btn-export" class="tb-btn secondary" data-i18n="btn.export">Get latest export ↧</button>
+    <div id="export-menu" class="hidden"></div>
+  </div>
   <input id="file-input" type="file" accept=".xml,.zip" hidden/>
 
   <div class="tb-region">
@@ -451,12 +496,84 @@ body {
 
 // ── config.js ────────────────────────────────────────────────────────────────
 
+// ── Registry profiles ────────────────────────────────────────────────────────
+// The analysis is TIAMAT-generic. Only a few things are registry-specific, and
+// they all live here, selected by the <ParticipantRef> at the top of the export.
+//
+// GENERIC is the base and the fallback: an unrecognised registry still gets
+// every Tiamat-wide check, and simply loses the parts that need registry
+// knowledge (deep links, seed month, export URL, naming conventions).
+// There is deliberately NO fallback to NSR - applying one country's norms to
+// another's data would produce confident nonsense.
+const GENERIC = {
+  key: 'GENERIC',
+  registry: 'Unknown registry',
+  country: null,
+  editorName: null,      // no editor -> no deep links rendered
+  stopUrl:  null,
+  groupUrl: null,
+  epoch: null,           // no seed month -> the Untouched check cannot apply
+  epochLabel: null,
+  exportUrl: null,
+  exportLabel: null,
+  nameRules: null,       // no national naming convention known
+};
+
+function registryProfile(o) { return Object.assign({}, GENERIC, o); }
+
+const REGISTRIES = {
+  NSR: registryProfile({
+    key: 'NSR',
+    registry: 'NSR',
+    country: 'Norway',
+    editorName: 'NSR',
+    stopUrl:  'https://stoppested.entur.org/stop_place/{id}',
+    groupUrl: 'https://stoppested.entur.org/group/{id}',
+    // The month the registry was seeded. A stop whose effective version still
+    // dates to it has never been reviewed since launch.
+    epoch: { year: 2017, month: 5 },      // June 2017 (month is 0-indexed)
+    epochLabel: 'June 2017',
+    exportUrl: 'https://storage.googleapis.com/marduk-production/tiamat/Current_latest.zip',
+    exportLabel: 'Norway (NSR)',
+    nameRules: 'N801',                    // Norwegian naming conventions
+  }),
+  FSR: registryProfile({
+    key: 'FSR',
+    registry: 'FSR',
+    country: 'Finland',
+    editorName: 'PETI',
+    stopUrl:  'https://peti.fintraffic.fi/ui/stop_place/{id}',
+    groupUrl: null,                       // no known PETI deep link for groups
+    epoch: { year: 2026, month: 3 },      // April 2026
+    epochLabel: 'April 2026',
+    exportUrl: 'https://rae.fintraffic.fi/exports/PETI-all-NeTEx.zip',
+    exportLabel: 'Finland (PETI)',
+    nameRules: 'FSR',                     // Tier 1 done; Tier 2 vocabularies pending
+  }),
+};
+
+// Active profile. Replaced once a file's ParticipantRef is known.
+let REG = GENERIC;
+
+// Build a registry deep link. IDs keep their LITERAL COLONS - the editors will
+// not resolve a percent-encoded id - so the id is never URL-encoded here.
+function regHref(pattern, id) {
+  if (!pattern || !id) return null;
+  const href = pattern.replace('{id}', id);
+  try { if (new URL(href).protocol === 'https:') return href; } catch (_) {}
+  return null;
+}
+// One link renderer for every tab, so a new registry needs no per-tool edits.
+function regLink(id, kind) {
+  const href = regHref(kind === 'group' ? REG.groupUrl : REG.stopUrl, id);
+  if (!href) return '';
+  return '<a class="si-reg-link" href="' + attr(href) + '" target="_blank" rel="noopener">'
+       + escHtml(REG.editorName) + '</a>';
+}
+
 const CONFIG = {
-  exportUrl:    'https://storage.googleapis.com/marduk-production/tiamat/Current_latest.zip',
   chunkSize:    4 * 1024 * 1024,
-  nsrStopUrl:   'https://stoppested.entur.org/stop_place/{id}',
-  nsrGroupUrl:  'https://stoppested.entur.org/group/{id}',
-  nsrLinkLabel: 'NSR',
+  pinWarnThreshold: 5000,   // warn before drawing more pins than this on any tab
   tools: {
     overview:      true,
     altnames:      true,
@@ -479,6 +596,7 @@ const STRINGS = {
     'tt.title':           'Timetable lookup',
     'status.empty':       'No file loaded',
     'region.county':      'All counties',
+    'region.all':         'All regions',
     'region.muni':        'All municipalities',
     'map.label':          'Map',
     'empty.title':        'No data loaded',
@@ -497,7 +615,7 @@ const STRINGS = {
     'ov.altnames':        'with alt-names',
     'ov.names':           'with name issues',
     'ov.tags':            'with open tags',
-    'ov.untouched':       'untouched (2017)',
+    'ov.untouched':       'untouched (seed)',
     'ov.recent':          'changed ≤30d',
     'filter.mode':        'Transport mode',
     'filter.sort':        'Sort',
@@ -513,7 +631,7 @@ const STRINGS = {
     'pk.complete':        'all complete',
     'pk.issue1':          'issue',
     'pk.issues':          'issues',
-    'welcome.title':      'NSR QA Suite',
+    'welcome.title':      'StopPlace Registry QA',
     'welcome.tabs':       'Tabs',
     'welcome.ov':         'region stats and county breakdown',
     'welcome.an':         'alternative name quality and geocoder grounding',
@@ -521,7 +639,7 @@ const STRINGS = {
     'welcome.tg':         'Tiamat key/value tag inventory',
     'welcome.gs':         'GroupOfStopPlaces membership validation',
     'welcome.pk':         'parking facility explorer with completeness scoring',
-    'welcome.un':         'stops never edited since 2017',
+    'welcome.un':         'stops never edited since the registry was seeded',
     'welcome.rc':         'stops edited in the last 30 days',
     'welcome.new':        'What’s new in v0.8',
     'welcome.new1':       'Timetable lookup — ask the journey planner which lines and journeys use a stop',
@@ -535,6 +653,7 @@ const STRINGS = {
     'tt.title':           'Oppslag i ruteplanlegger',
     'status.empty':       'Ingen fil lastet inn',
     'region.county':      'Alle fylker',
+    'region.all':         'Alle regioner',
     'region.muni':        'Alle kommuner',
     'map.label':          'Kart',
     'empty.title':        'Ingen data lastet inn',
@@ -553,7 +672,7 @@ const STRINGS = {
     'ov.altnames':        'med alternativnavn',
     'ov.names':           'med navneproblemer',
     'ov.tags':            'med åpne merker',
-    'ov.untouched':       'urørte (2017)',
+    'ov.untouched':       'urørte (oppstart)',
     'ov.recent':          'endret ≤30d',
     'filter.mode':        'Transportmodus',
     'filter.sort':        'Sorter',
@@ -569,7 +688,7 @@ const STRINGS = {
     'pk.complete':        'alt komplett',
     'pk.issue1':          'problem',
     'pk.issues':          'problemer',
-    'welcome.title':      'NSR QA Suite',
+    'welcome.title':      'StopPlace Registry QA',
     'welcome.tabs':       'Faner',
     'welcome.ov':         'regionsstatistikk og fylkesoversikt',
     'welcome.an':         'kvalitet på alternativnavn og geokoder-forankring',
@@ -577,7 +696,7 @@ const STRINGS = {
     'welcome.tg':         'Tiamat nøkkel/verdi-merker',
     'welcome.gs':         'validering av GroupOfStopPlaces-medlemmer',
     'welcome.pk':         'parkeringsutforsker med fullstendighetsmåling',
-    'welcome.un':         'stopp aldri redigert siden 2017',
+    'welcome.un':         'stopp aldri redigert siden registeret ble opprettet',
     'welcome.rc':         'stopp redigert de siste 30 dagene',
     'welcome.new':        'Nytt i v0.8',
     'welcome.new1':       'Rutedata-oppslag — spør ruteplanleggeren hvilke linjer og turer som bruker et stoppested',
@@ -826,6 +945,7 @@ const BLOCKS = [
 function newModel() {
   return {
     publishedAt: null,
+    participant: null,     // ParticipantRef: 'NSR', 'FSR', … selects the registry profile
     topo:  new Map(),
     stops: new Map(),
     gosps: [],
@@ -833,36 +953,53 @@ function newModel() {
   };
 }
 
+// The export names its registry in the header. Read it once, and resolve the
+// active profile; an unknown value falls back to NSR rather than breaking.
+function readHeader(text, model) {
+  if (!model.publishedAt) {
+    const t = /<PublicationTimestamp>([^<]+)/.exec(text);
+    if (t) model.publishedAt = t[1];
+  }
+  if (!model.participant) {
+    const p = /<ParticipantRef>([^<]+)/.exec(text);
+    if (p) model.participant = p[1].trim();
+  }
+  return !!(model.publishedAt && model.participant);
+}
+function applyRegistry(model) {
+  // Unknown registry -> GENERIC, never another country's profile.
+  REG = REGISTRIES[model.participant] || GENERIC;
+  return REG;
+}
+
 async function parseNetex(file, onProgress, opts) {
   OPTS = Object.assign({ alts: true, tags: true, gosp: true, parking: true, history: true }, opts || {});
   const model = newModel();
   const decoder = new TextDecoder('utf-8');
-  let offset = 0, buffer = '', gotTs = false;
+  let offset = 0, buffer = '', gotHeader = false;
 
   while (offset < file.size) {
     const end = Math.min(offset + CONFIG.chunkSize, file.size);
     const ab = await file.slice(offset, end).arrayBuffer();
     offset = end;
     buffer += decoder.decode(ab, { stream: true });
-    if (!gotTs) {
-      const m = /<PublicationTimestamp>([^<]+)/.exec(buffer);
-      if (m) { model.publishedAt = m[1]; gotTs = true; }
-    }
+    if (!gotHeader) gotHeader = readHeader(buffer, model);
     buffer = drain(buffer, model, false);
     if (onProgress) onProgress(offset / file.size, model);
     await new Promise(function(r) { setTimeout(r); });
   }
   buffer += decoder.decode();
   drain(buffer, model, true);
+  applyRegistry(model);
   return model;
 }
 
 function parseString(text, opts) {
   OPTS = Object.assign({ alts: true, tags: true, gosp: true, parking: true, history: true }, opts || {});
   const model = newModel();
-  const m = /<PublicationTimestamp>([^<]+)/.exec(text);
-  if (m) model.publishedAt = m[1];
+  readHeader(text, model);
   drain(text, model, true);
+  applyRegistry(model);
   return model;
 }
 
@@ -1066,6 +1203,18 @@ function resolveRegions(model) {
     s.county = county ? { ref: county.ref, name: county.name } : null;
   }
 
+  // Not every registry has a county layer. Finland's export carries 310
+  // topographic places, ALL of type municipality and none with a parent - so
+  // there is nothing above the municipality. Promote the municipality to be the
+  // top-level region in that case, which keeps every county-based code path
+  // (dropdowns, drill-down table, filter.matches) working unchanged.
+  let anyCounty = false;
+  for (const s of model.stops.values()) { if (s.county) { anyCounty = true; break; } }
+  const flat = !anyCounty;
+  if (flat) {
+    for (const s of model.stops.values()) s.county = s.muni;
+  }
+
   const counties = new Map();
   let unknown = 0;
   for (const s of model.stops.values()) {
@@ -1084,7 +1233,8 @@ function resolveRegions(model) {
     .map(function(c) { return { ref: c.ref, name: c.name, count: c.count, munis: Array.from(c.munis.values()).sort(byName) }; })
     .sort(byName);
 
-  return { countyList, unknown };
+  // flat = municipalities are the top level; there is no county tier to drill from
+  return { countyList, unknown, flat };
 }
 
 function createRegionFilter() {
@@ -1214,6 +1364,7 @@ const overview = {
     ctx.pane.innerHTML =
       '<div class="pane-top"><div class="pane-title">'
       + '<span>Overview</span><span class="pane-count" id="ov-region">All regions</span></div></div>'
+      + '<div id="ov-up"></div>'
       + '<div class="pane-list" id="ov-body"></div>';
   },
 
@@ -1232,7 +1383,7 @@ const overview = {
       const effMs = s.fromDate != null ? s.fromDate : (s.changed != null ? s.changed : s.created);
       if (effMs != null) {
         const d = new Date(effMs);
-        if (d.getUTCFullYear() === 2017 && d.getUTCMonth() === 5) nUntouched++;
+        if (REG.epoch && d.getUTCFullYear() === REG.epoch.year && d.getUTCMonth() === REG.epoch.month) nUntouched++;
       }
       const editMs = s.changed != null ? s.changed : (s.fromDate != null ? s.fromDate : s.created);
       if (editMs != null && Number.isFinite(now30) && (now30 - editMs) <= 30 * 86400000) nRecent++;
@@ -1246,6 +1397,19 @@ const overview = {
     const muni = county && sel.muni ? county.munis.find(function(m) { return m.ref === sel.muni; }) : null;
     ctx.pane.querySelector('#ov-region').textContent =
       muni ? muni.name : county ? county.name : 'All regions';
+
+    // Drilling down is one click; getting back out was only possible via the top
+    // dropdowns. Offer an explicit step up one level.
+    const upEl = ctx.pane.querySelector('#ov-up');
+    if (muni) {
+      upEl.innerHTML = '<button class="ov-up-btn">↑ ' + escHtml(county.name) + '</button>';
+      upEl.querySelector('button').onclick = function() { setRegion(county.ref, ''); };
+    } else if (county) {
+      upEl.innerHTML = '<button class="ov-up-btn">↑ ' + escHtml(t('region.all')) + '</button>';
+      upEl.querySelector('button').onclick = function() { setRegion('', ''); };
+    } else {
+      upEl.innerHTML = '';
+    }
 
     const card = function(n, l) {
       return '<div class="stat-card"><div class="stat-num">' + n.toLocaleString() + '</div><div class="stat-lbl">' + escHtml(l) + '</div></div>';
@@ -1266,8 +1430,15 @@ const overview = {
       + '</div>';
 
     let rows, head, kind;
-    if (!county) { rows = regions.countyList; head = 'County'; kind = 'county'; }
-    else { rows = county.munis; head = 'Municipality in ' + county.name; kind = 'muni'; }
+    if (!county) {
+      rows = regions.countyList;
+      head = regions.flat ? 'Municipality' : 'County';
+      kind = 'county';
+    } else {
+      rows = county.munis;
+      head = 'Municipality in ' + county.name;
+      kind = 'muni';
+    }
     const table = !rows.length ? '' :
       '<table class="region-table"><thead><tr><th>' + escHtml(head) + '</th><th class="num">Stops</th></tr></thead><tbody>'
       + rows.map(function(r) {
@@ -1600,13 +1771,11 @@ const altnames = {
       const div = document.createElement('div');
       div.className = 'stop-item' + (it.stop.id === self.activeId ? ' active' : '');
       div.dataset.id = it.stop.id;
-      const href = CONFIG.nsrStopUrl.replace('{id}', it.stop.id);
-      let safe = '#'; try { if (new URL(href).protocol === 'https:') safe = href; } catch (_) {}
       div.innerHTML =
         '<div class="si-name">' + pieDot(it.types) + escHtml(it.stop.name)
-        + '<a class="si-nsr-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener">' + escHtml(CONFIG.nsrLinkLabel) + '</a></div>'
+        + regLink(it.stop.id) + '</div>'
         + '<div class="si-id">' + escHtml(it.stop.id) + '</div>' + breakdownHtml(it);
-      div.querySelector('.si-nsr-link').addEventListener('click', function(e) { e.stopPropagation(); });
+      div.querySelectorAll('.si-reg-link').forEach(function(a) { a.addEventListener('click', function(e) { e.stopPropagation(); }); });
       div.addEventListener('click', function() { self.select(it, false); });
       list.appendChild(div);
     });
@@ -1807,15 +1976,13 @@ const tags = {
       const div = document.createElement('div');
       div.className = 'stop-item' + (it.stop.id === self.activeId ? ' active' : '');
       div.dataset.id = it.stop.id;
-      const href = CONFIG.nsrStopUrl.replace('{id}', it.stop.id);
-      let safe = '#'; try { if (new URL(href).protocol === 'https:') safe = href; } catch (_) {}
       const tgTagsSorted = it.tags.slice().sort(function(a, b) { return (Number(b.open) - Number(a.open)) || ((a.created || 0) - (b.created || 0)); });
       div.innerHTML =
         '<div class="si-name"><span class="tg-dot" style="background:' + confColor(it.severity) + '"></span>' + escHtml(it.stop.name)
-        + '<a class="si-nsr-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener">' + escHtml(CONFIG.nsrLinkLabel) + '</a></div>'
+        + regLink(it.stop.id) + '</div>'
         + '<div class="si-id">' + escHtml(it.stop.id) + '</div>'
         + tgTagsSorted.map(function(t) { return self.tagLineHtml(t); }).join('');
-      div.querySelector('.si-nsr-link').addEventListener('click', function(e) { e.stopPropagation(); });
+      div.querySelectorAll('.si-reg-link').forEach(function(a) { a.addEventListener('click', function(e) { e.stopPropagation(); }); });
       div.addEventListener('click', function() { self.select(it, false); });
       list.appendChild(div);
     });
@@ -1991,12 +2158,10 @@ const gosp = {
       const div = document.createElement('div');
       div.className = 'stop-item' + (g.id === self.activeId ? ' active' : '');
       div.dataset.id = g.id;
-      const href = CONFIG.nsrGroupUrl.replace('{id}', g.id);
-      let safe = '#'; try { if (new URL(href).protocol === 'https:') safe = href; } catch (_) {}
       const missing = it.members.length - it.members.filter(Boolean).length;
       div.innerHTML =
         '<div class="si-name"><span class="gi-pog-dot" style="background:' + self.pogColor[g.purpose || '—'] + '"></span>' + escHtml(g.name)
-        + '<a class="si-nsr-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener">' + escHtml(CONFIG.nsrLinkLabel) + '</a></div>'
+        + regLink(g.id, 'group') + '</div>'
         + '<div class="si-id">' + escHtml(g.id) + '</div>'
         + '<div class="gi-purpose">' + escHtml(g.purpose || '—') + '</div>'
         + '<div class="gi-stats">'
@@ -2005,7 +2170,7 @@ const gosp = {
         + (it.bad ? '<span class="badge b-bad">✗ ' + it.bad + '</span>' : '')
         + (missing ? '<span class="badge b-warn">? ' + missing + '</span>' : '')
         + '</div>';
-      div.querySelector('.si-nsr-link').addEventListener('click', function(e) { e.stopPropagation(); });
+      div.querySelectorAll('.si-reg-link').forEach(function(a) { a.addEventListener('click', function(e) { e.stopPropagation(); }); });
       div.addEventListener('click', function() { self.select(it); });
       list.appendChild(div);
     });
@@ -2073,11 +2238,80 @@ const gosp = {
 // ── tools/names.js ───────────────────────────────────────────────────────────
 
 const NAME_ISSUE_META = {
-  SPECIAL:   { label: 'Special char',  color: '#e63946' },
-  DUPLICATE: { label: 'Duplicate within municipality', color: '#7209b7' },
-  ABBREV:    { label: 'Abbreviation?', color: '#fd7e14' },
-  LONGFORM:  { label: 'Use abbrev.',   color: '#e9c46a' },
+  SPECIAL:    { label: 'Special char',  color: '#e63946' },
+  DUPLICATE:  { label: 'Duplicate within municipality', color: '#7209b7' },
+  ABBREV:     { label: 'Abbreviation?', color: '#fd7e14' },
+  LONGFORM:   { label: 'Use abbrev.',   color: '#e9c46a' },
+  // ── Tier 1: mechanical checks, no vocabulary needed ──
+  QUAYMARK:   { label: 'Quay marker in name', color: '#0d6efd' },
+  FUSED:      { label: 'Fused word',    color: '#d63384' },
+  ALLCAPS:    { label: 'ALL CAPS',      color: '#6f42c1' },
+  MUNIINNAME: { label: 'Municipality in name', color: '#20c997' },
+  SELFBRACKET:{ label: 'Repeats itself', color: '#795548' },
+  PUNCT:      { label: 'Punctuation',   color: '#adb5bd' },
+  NEARDUP:    { label: 'Near-duplicate name', color: '#9c27b0' },
+  // ── Tier 2: vocabulary-driven ──
+  NOTASTOP:   { label: 'Says it is not a stop', color: '#b02a37' },
+  LIFECYCLE:  { label: 'Lifecycle note',  color: '#e8590c' },
+  PLACEHOLDER:{ label: 'Placeholder name', color: '#c92a2a' },
+  DESTINATION:{ label: 'Route direction', color: '#1098ad' },
+  GENERICONLY:{ label: 'Generic, no place', color: '#5c940d' },
+  FACILITY:   { label: 'Non-passenger facility?', color: '#f59f00' },
+  XLATE:      { label: 'Translation in name', color: '#ae3ec9' },
 };
+
+// ── Per-registry naming conventions ─────────────────────────────────────────
+// The MECHANISM of every check is generic; only these vocabularies differ.
+// An empty list means the check simply finds nothing for that registry, so
+// adding a registry never changes another registry's results.
+// PROVISIONAL: the FSR vocabularies below are assembled from terms actually
+// observed in the export (see docs/FSR-name-findings.md), not from an
+// authoritative PETI list. Expect to extend them.
+const NAME_RULE_SETS = {
+  GENERIC: {
+    quayMarkers: [], directionWords: [], notAStop: [], lifecycle: [],
+    placeholder: [], destination: [], genericPlace: [], facility: [],
+    allowedAbbrev: [],
+  },
+  N801: {
+    // Norway uses none of these conventions; empty lists mean these checks
+    // simply find nothing, so Norwegian results are unaffected.
+    quayMarkers: [], directionWords: [], notAStop: [], lifecycle: [],
+    placeholder: [], destination: [], genericPlace: [], facility: [],
+    allowedAbbrev: [],
+  },
+  FSR: {
+    // Finnish ILPE + Swedish SNÖV cardinal directions, plus the plain letter
+    // and roman-numeral schemes seen in the same role. Policy: flag all of
+    // them, accepting that a few are genuine platform codes.
+    quayMarkers: ['I', 'L', 'P', 'E', 'Ö', 'V', 'N', 'S', 'A', 'B', 'C', 'D'],
+    // direction written as a word, punctuated or not (§B1c)
+    directionWords: ['etel', 'etel.', 'et.', 'pohj', 'pohj.', 'ita', 'itä', 'lansi', 'länsi',
+                     'norr', 'soder', 'söder', 'ost', 'öst', 'vast', 'väst'],
+    // "this is not really a usable stop" (§B4–B5)
+    notAStop: ['ei pysakkia', 'ei pysäkkiä', 'ei pysakkimerkkia', 'ei pysäkkimerkkiä',
+               'ei merkkia', 'ei merkkiä', 'virtuaali'],
+    lifecycle: ['poistuva'],                       // §B9
+    placeholder: ['ei nimea', 'ei nimeä'],         // §B11
+    // route direction / destination (§B3)
+    destination: ['keskustaan', 'keskustasta', 'asemalle', 'from ', 'suuntaan'],
+    // generic settlement words; flagged when one LEADS the name (§B15)
+    genericPlace: ['centrum', 'keskusta', 'centre', 'sentrum'],
+    facility: ['varikko'],                         // §B16 — warning only
+    // place-type abbreviations that look legitimate, so they stop being
+    // reported as generic "Abbreviation?" noise
+    allowedAbbrev: ['th.', 'rist.', 'teoll.', 'vsk.', 'kk.', 'as.'],
+  },
+};
+function nameRules() {
+  return NAME_RULE_SETS[REG && REG.nameRules] || NAME_RULE_SETS.GENERIC;
+}
+// Underscores are used as separators in this data (`Ei_nimeä_3`), so fold them
+// to spaces before matching terms, and drop diacritics so one entry covers
+// both `ei pysäkkiä` and a de-accented variant.
+function nameMatchText(name) {
+  return (name || '').toLowerCase().replace(/_/g, ' ').replace(/\s+/g, ' ');
+}
 
 const NAME_ALLOWED_ABBREVS = new Set(['vgs.', 'rv.', 'fv.', 'kv.', 'st.']);
 // These commonly appear in official place names — flag at lower confidence
@@ -2098,6 +2332,13 @@ function nameCheckAbbrev(name) {
     if (!tok.endsWith('.')) continue;
     const lc = tok.toLowerCase();
     if (NAME_ALLOWED_ABBREVS.has(lc)) continue;
+    // registry-specific accepted abbreviations (e.g. Finnish/Swedish place types)
+    if ((nameRules().allowedAbbrev || []).indexOf(lc) !== -1) continue;
+    // A run of single letters each followed by a period is INITIALS, not a
+    // truncation: `A.`, `O.G.`, `A.F.`, `C.O.`. Stop names inherit official
+    // street names, which legitimately carry initials, so these are never a
+    // finding (§D3). Multi-letter truncations — `Aug.`, `Edv.`, `p.` — still are.
+    if (/^(?:\p{L}\.){1,4}$/u.test(tok)) continue;
     const body = lc.slice(0, -1);
     if (!body) continue;
     let conf;
@@ -2108,6 +2349,162 @@ function nameCheckAbbrev(name) {
     issues.push({ type: 'ABBREV', detail: '"' + tok + '"', confidence: conf });
   }
   return issues;
+}
+
+// ── Tier 1 checks ───────────────────────────────────────────────────────────
+// Every one of these is pure string mechanics: no word lists, no thresholds,
+// no language knowledge. See docs/FSR-name-findings.md for the evidence.
+
+// Strip quay/platform markers so two names can be compared as places.
+// `Haapaniementie etel P`, `Haapaniementie P E` -> `Haapaniementie etel`, `Haapaniementie`
+function stripQuayMarkers(name) {
+  const marks = nameRules().quayMarkers;
+  if (!marks.length) return name;
+  const set = new Set(marks.map(function(m) { return m.toUpperCase(); }));
+  let toks = name.split(/[\s,]+/).filter(Boolean);
+  // drop trailing markers, numbers and lowercase roman numerals, repeatedly
+  while (toks.length > 1) {
+    const last = toks[toks.length - 1];
+    const isMark  = last.length === 1 && set.has(last.toUpperCase());
+    const isNum   = /^\d{1,2}[a-z]?$/i.test(last);
+    const isRoman = /^i{1,3}$/.test(last);
+    if (isMark || isNum || isRoman) { toks.pop(); continue; }
+    break;
+  }
+  return toks.join(' ');
+}
+
+// QUAYMARK — a quay/platform marker sitting in the name field (§B1, §B1e).
+function nameCheckQuayMarker(name) {
+  const marks = nameRules().quayMarkers;
+  if (!marks.length) return null;
+  const set = new Set(marks.map(function(m) { return m.toUpperCase(); }));
+  const toks = name.split(/[\s,]+/).filter(Boolean);
+  if (toks.length < 2) return null;
+  const found = [];
+  // only trailing tokens count, so "Ii" as a municipality mid-name is not hit here
+  for (let i = toks.length - 1; i > 0; i--) {
+    const t = toks[i];
+    if (t.length === 1 && set.has(t.toUpperCase())) { found.unshift(t); continue; }
+    if (/^\d{1,2}[a-z]?$/i.test(t)) { found.unshift(t); continue; }
+    if (/^i{1,3}$/.test(t)) { found.unshift(t); continue; }
+    break;
+  }
+  if (!found.length) return null;
+  return { type: 'QUAYMARK', detail: found.map(function(f) { return '"' + f + '"'; }).join(' '), confidence: 0.9 };
+}
+
+// FUSED — a capital straight after a lowercase letter, i.e. a missing space
+// (§B1b `DjupbäckÖ`, `HaukilahtiRantasen`). Runs BEFORE marker stripping,
+// since a fused name has no separate marker left to strip.
+function nameCheckFused(name) {
+  const m = /\p{Ll}\p{Lu}/u.exec(name);
+  if (!m) return null;
+  return { type: 'FUSED', detail: '"…' + m[0] + '…"', confidence: 0.85 };
+}
+
+// ALLCAPS — no lowercase at all, with enough letters to be meaningful (§C1).
+function nameCheckAllCaps(name) {
+  const letters = (name.match(/\p{L}/gu) || []).length;
+  if (letters < 4) return null;
+  if (/\p{Ll}/u.test(name)) return null;
+  return { type: 'ALLCAPS', detail: null, confidence: 0.95 };
+}
+
+// MUNIINNAME — the municipality appended as a TRAILING QUALIFIER (§B2
+// `AHOLANTIE E (Merikarvia)`, `Autokeidas, Ii`).
+//
+// Only the trailing position counts. A municipality *leading* the name is
+// normal and correct in both registries — `Notodden stasjon` in Notodden, or
+// a town's own stop — and an earlier version that matched anywhere in the
+// string produced 65 false positives on 1,957 Norwegian stops.
+function nameCheckMuniInName(name, muniName) {
+  if (!muniName || muniName.length < 2) return null;
+  if (norm(name) === norm(muniName)) return null;      // the town's own stop
+  const esc = muniName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  // (Merikarvia) or [Merikarvia] at the end
+  const bracketed = new RegExp('[([]\\s*' + esc + '\\s*[)\\]]\\s*$', 'iu');
+  // …, Ii  — appended after a comma
+  const afterComma = new RegExp(',\\s*' + esc + '\\s*$', 'iu');
+
+  if (!bracketed.test(name) && !afterComma.test(name)) return null;
+  return { type: 'MUNIINNAME', detail: '"' + muniName + '" appended', confidence: 0.85 };
+}
+
+// SELFBRACKET — bracket content equal to the base name (§B12 `Björkö (Björkö)`).
+function nameCheckSelfBracket(name) {
+  const m = /^(.*?)[\s]*[([]([^)\]]*)[)\]]\s*$/.exec(name);
+  if (!m) return null;
+  if (!m[1] || !m[2]) return null;
+  if (norm(m[1]) !== norm(m[2])) return null;
+  return { type: 'SELFBRACKET', detail: '"' + m[2] + '"', confidence: 0.95 };
+}
+
+// PUNCT — punctuation hygiene (§B9, §B10, §B11).
+function nameCheckPunct(name) {
+  const f = [];
+  if (/\S[([]/.test(name))            f.push('no space before bracket');
+  if (/[([]\s/.test(name))            f.push('space after opening bracket');
+  if (/\?/.test(name))                f.push('question mark');
+  if (/_/.test(name))                 f.push('underscore');
+  if (/\s{2,}/.test(name))            f.push('double space');
+  if (name !== name.trim())           f.push('leading/trailing space');
+  if (/[([][^)\]]*$/.test(name))      f.push('unclosed bracket');
+  if (!f.length) return null;
+  return { type: 'PUNCT', detail: f.join(', '), confidence: 0.9 };
+}
+
+// ── Tier 2 checks: same mechanics, driven by the registry vocabularies ──────
+
+// Term-list hits: not-a-stop, lifecycle, placeholder, destination, facility.
+function nameCheckTerms(name) {
+  const r = nameRules();
+  const txt = nameMatchText(name);
+  const out = [];
+  const hits = function(list) {
+    return (list || []).filter(function(t) { return txt.indexOf(t) !== -1; });
+  };
+  const push = function(type, list, conf) {
+    const h = hits(list);
+    if (h.length) out.push({ type: type, detail: '"' + h.join('", "') + '"', confidence: conf });
+  };
+  push('NOTASTOP',    r.notAStop,    0.95);
+  push('LIFECYCLE',   r.lifecycle,   0.95);
+  push('PLACEHOLDER', r.placeholder, 1.0);
+  push('DESTINATION', r.destination, 0.85);
+  push('FACILITY',    r.facility,    0.5);   // could legitimately be a stop
+  return out;
+}
+
+// Direction written as a word rather than a letter (§B1c). Reported as
+// QUAYMARK so it groups with the letter form.
+function nameCheckDirectionWord(name) {
+  const r = nameRules();
+  if (!r.directionWords || !r.directionWords.length) return null;
+  const set = new Set(r.directionWords);
+  const toks = nameMatchText(name).split(/[\s,]+/).filter(Boolean);
+  const found = toks.filter(function(t) { return set.has(t); });
+  if (!found.length) return null;
+  return { type: 'QUAYMARK', detail: found.map(function(f) { return '"' + f + '"'; }).join(' '), confidence: 0.8 };
+}
+
+// GENERICONLY — a generic settlement word LEADS the name, so the name never
+// says which town (§B15 `Centrum, Nygatan` in Mariehamn).
+function nameCheckGenericLead(name) {
+  const r = nameRules();
+  if (!r.genericPlace || !r.genericPlace.length) return null;
+  const toks = nameMatchText(name).split(/[\s,\/]+/).filter(Boolean);
+  if (!toks.length) return null;
+  if (r.genericPlace.indexOf(toks[0]) === -1) return null;
+  return { type: 'GENERICONLY', detail: '"' + toks[0] + '" leads the name', confidence: 0.75 };
+}
+
+// XLATE — a translation pair inside brackets, e.g. `(mantere/fastland)` (§B6).
+function nameCheckXlate(name) {
+  const m = /[([]([^)\]]*\/[^)\]]*)[)\]]/.exec(name);
+  if (!m) return null;
+  return { type: 'XLATE', detail: '"' + m[1] + '"', confidence: 0.7 };
 }
 
 function nameCheckSpecial(name) {
@@ -2138,6 +2535,10 @@ const names = {
     this.activeId = null;
     this._regionKey = null;
     this.markers = new Map();
+    // Lines from the selected stop to its duplicates. Own layer so it can be
+    // cleared without rebuilding every marker.
+    this.dupLayer = L.layerGroup();
+    ctx.layer.addLayer(this.dupLayer);
 
     // Build duplicate index: muniRef → normName → stopId[]
     const dupIdx = new Map();
@@ -2148,6 +2549,23 @@ const names = {
       const bucket = dupIdx.get(mr);
       if (!bucket.has(n)) bucket.set(n, []);
       bucket.get(n).push(s.id);
+    }
+
+    // Near-duplicate index (§F1): keyed on the name with ALL whitespace and
+    // punctuation removed, and quay markers stripped. Catches spellings the
+    // ordinary duplicate check cannot collapse - `A.F. Aironkatu` vs
+    // `A.F. Airon katu` - and unmerged pairs that differ only by their marker.
+    const nearIdx = new Map();
+    const nearKeyOf = function(s) {
+      return stripQuayMarkers(s.name).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    };
+    for (const s of ctx.model.stops.values()) {
+      const mr = s.muni ? s.muni.ref : '__none__';
+      const k = nearKeyOf(s);
+      if (!k) continue;
+      const key = mr + ' ' + k;
+      if (!nearIdx.has(key)) nearIdx.set(key, []);
+      nearIdx.get(key).push(s.id);
     }
 
     // NOTE: Analysis runs synchronously here — O(n) in-memory, <100ms for 19k stops.
@@ -2162,6 +2580,46 @@ const names = {
 
       const sc = nameCheckSpecial(s.name);
       if (sc) issues.push(sc);
+
+      // ── Tier 1 + 2 ──
+      const t1 = [
+        nameCheckFused(s.name),          // before marker stripping, by design
+        nameCheckQuayMarker(s.name),
+        nameCheckDirectionWord(s.name),
+        nameCheckAllCaps(s.name),
+        nameCheckSelfBracket(s.name),
+        nameCheckPunct(s.name),
+        nameCheckMuniInName(s.name, s.muni ? s.muni.name : null),
+        nameCheckGenericLead(s.name),
+        nameCheckXlate(s.name),
+      ];
+      for (var ti = 0; ti < t1.length; ti++) if (t1[ti]) issues.push(t1[ti]);
+      const t2 = nameCheckTerms(s.name);
+      for (var t2i = 0; t2i < t2.length; t2i++) issues.push(t2[t2i]);
+
+      // NEARDUP — same place, different spelling or marker (§F1)
+      const nk = (s.muni ? s.muni.ref : '__none__') + ' ' + nearKeyOf(s);
+      const nearPeers = (nearIdx.get(nk) || []).filter(function(id) {
+        if (id === s.id) return false;
+        const other = ctx.model.stops.get(id);
+        if (!other) return false;
+        if (s.parentRef && s.parentRef === other.parentRef) return false;
+        if (s.parentRef === other.id || other.parentRef === s.id) return false;
+        // an exact duplicate is already reported by DUPLICATE; only report the
+        // cases that check cannot see
+        return normForDup(other.name) !== normForDup(s.name);
+      });
+      if (nearPeers.length) {
+        const nn = nearPeers.slice(0, 3).map(function(id) {
+          const o = ctx.model.stops.get(id); return o ? o.name : id;
+        });
+        issues.push({
+          type: 'NEARDUP',
+          detail: 'Also: ' + nn.join(', ') + (nearPeers.length > 3 ? ' +' + (nearPeers.length - 3) + ' more' : ''),
+          confidence: 0.9,
+          peers: nearPeers,
+        });
+      }
 
       const mr = s.muni ? s.muni.ref : '__none__';
       const bucket = dupIdx.get(mr);
@@ -2191,7 +2649,10 @@ const names = {
 
       if (!issues.length) continue;
       const maxConf = issues.reduce(function(m, i) { return Math.max(m, i.confidence || 0); }, 0);
-      const worstColor = issues.find(function(i) { return i.type === 'SPECIAL'; })   ? NAME_ISSUE_META.SPECIAL.color
+      const worstColor = issues.find(function(i) { return i.type === 'QUAYMARK'; })  ? NAME_ISSUE_META.QUAYMARK.color
+                       : issues.find(function(i) { return i.type === 'FUSED'; })     ? NAME_ISSUE_META.FUSED.color
+                       : issues.find(function(i) { return i.type === 'NEARDUP'; })   ? NAME_ISSUE_META.NEARDUP.color
+                       : issues.find(function(i) { return i.type === 'SPECIAL'; })   ? NAME_ISSUE_META.SPECIAL.color
                        : issues.find(function(i) { return i.type === 'DUPLICATE'; }) ? NAME_ISSUE_META.DUPLICATE.color
                        : issues.find(function(i) { return i.type === 'ABBREV'; })    ? NAME_ISSUE_META.ABBREV.color
                        : NAME_ISSUE_META.LONGFORM.color;
@@ -2207,10 +2668,13 @@ const names = {
       + '<label class="ctl" style="margin-top:7px">Sort<select id="nm-sort">'
       + '<option value="name">Name A–Z</option>'
       + '<option value="conf">Confidence (high first)</option>'
-      + '</select></label></div>'
+      + '</select></label>'
+      + '<button id="nm-export" class="ov-up-btn" style="margin-top:7px">⤓ Export CSV</button>'
+      + '</div>'
       + '<div class="pane-list" id="nm-list"></div>';
 
     const self = this;
+    ctx.pane.querySelector('#nm-export').addEventListener('click', function() { self.exportCsv(); });
     ctx.pane.querySelector('#nm-search').addEventListener('input', debounce(function() { self.render(); }, 150));
     ctx.pane.querySelector('#nm-sort').addEventListener('change', function(e) { self.sort = e.target.value; self.renderList(); });
     ctx.pane.querySelector('#nm-issues').addEventListener('click', function(e) {
@@ -2279,6 +2743,37 @@ const names = {
     return a;
   },
 
+  // One row per stop that has any issue; the issues spread rightwards into as
+  // many columns as the worst stop needs, so Excel can filter each column.
+  // Exports exactly what the current filters show - just without the 400-row
+  // render cap - so what you see is what you get.
+  exportCsv: function() {
+    const rows = this.visible();
+    if (!rows.length) { alert('Nothing to export with the current filters.'); return; }
+    const maxIssues = rows.reduce(function(m, it) { return Math.max(m, it.issues.length); }, 0);
+
+    const head = ['Id', 'Name', 'TopographicPlace', 'IssueCount'];
+    for (let i = 1; i <= maxIssues; i++) head.push('Issue ' + i);
+
+    const body = rows.map(function(it) {
+      const s = it.stop;
+      const cells = [
+        s.id,
+        s.name,
+        s.muni ? s.muni.name : (s.county ? s.county.name : ''),
+        String(it.issues.length),
+      ];
+      it.issues.forEach(function(iss) {
+        const meta = NAME_ISSUE_META[iss.type];
+        cells.push((meta ? meta.label : iss.type) + (iss.detail ? ': ' + iss.detail : ''));
+      });
+      while (cells.length < head.length) cells.push('');
+      return cells;
+    });
+
+    downloadCsv(csvName('name-issues'), [head].concat(body));
+  },
+
   issueLines: function(issues) {
     return issues.map(function(iss) {
       const m = NAME_ISSUE_META[iss.type];
@@ -2300,8 +2795,6 @@ const names = {
       const div = document.createElement('div');
       div.className = 'stop-item' + (s.id === self.activeId ? ' active' : '');
       div.dataset.id = s.id;
-      const href = CONFIG.nsrStopUrl.replace('{id}', s.id);
-      let safe = '#'; try { if (new URL(href).protocol === 'https:') safe = href; } catch (_) {}
       const seen = new Set();
       const badges = it.issues.filter(function(iss) {
         if (seen.has(iss.type)) return false; seen.add(iss.type); return true;
@@ -2310,11 +2803,11 @@ const names = {
       }).join('');
       div.innerHTML =
         '<div class="si-name"><span class="tg-dot" style="background:' + it.worstColor + '"></span>' + escHtml(s.name)
-        + '<a class="si-nsr-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener">' + escHtml(CONFIG.nsrLinkLabel) + '</a></div>'
+        + regLink(s.id) + '</div>'
         + '<div class="si-id">' + escHtml(s.id) + '</div>'
         + '<div class="tg-line">' + badges + '</div>'
         + '<div class="nm-detail">' + self.issueLines(it.issues) + '</div>';
-      div.querySelector('.si-nsr-link').addEventListener('click', function(e) { e.stopPropagation(); });
+      div.querySelectorAll('.si-reg-link').forEach(function(a) { a.addEventListener('click', function(e) { e.stopPropagation(); }); });
       div.addEventListener('click', function() { self.select(it, false); });
       list.appendChild(div);
     });
@@ -2336,7 +2829,11 @@ const names = {
   renderMarkers: function() {
     const layer = this.ctx.layer;
     const self = this;
-    layer.eachLayer(function(l) { l.off(); }); layer.clearLayers(); this.markers.clear();
+    // clearLayers() on ctx.layer would also drop dupLayer, so remove markers
+    // individually and keep the group intact.
+    this.markers.forEach(function(m) { m.off(); layer.removeLayer(m); });
+    this.markers.clear();
+    this.dupLayer.clearLayers();
     for (const it of this.visible()) {
       if (!it.stop.coord) continue;
       const m = L.marker(it.stop.coord, { icon: self.nmIcon(it, it.stop.id === self.activeId) })
@@ -2345,6 +2842,42 @@ const names = {
       m.on('click', function() { self.select(it, true); });
       self.markers.set(it.stop.id, m);
     }
+    if (this.activeId) this.drawDuplicateLinks(this.activeId);
+  },
+
+  // Star, not mesh: lines run from the SELECTED stop to each of its duplicates
+  // and nothing between the others, so a ten-member cluster stays readable.
+  // Only drawn while something is selected.
+  drawDuplicateLinks: function(stopId) {
+    this.dupLayer.clearLayers();
+    const it = this.items.find(function(x) { return x.stop.id === stopId; });
+    if (!it || !it.stop.coord) return;
+    // both exact duplicates and near-duplicates are merge candidates
+    const dup = it.issues.find(function(i) { return i.type === 'DUPLICATE'; })
+             || it.issues.find(function(i) { return i.type === 'NEARDUP'; });
+    if (!dup || !dup.peers) return;
+
+    const self = this;
+    const colour = NAME_ISSUE_META[dup.type].color;
+    dup.peers.forEach(function(pid) {
+      const other = self.ctx.model.stops.get(pid);
+      if (!other || !other.coord) return;
+      L.polyline([it.stop.coord, other.coord], {
+        color: colour, weight: 2.5, opacity: 0.85, dashArray: '6 5',
+        interactive: false, renderer: L.svg(),
+      }).addTo(self.dupLayer);
+      // mark the peer, since it may be outside the current filter and so have
+      // no marker of its own
+      L.marker(other.coord, {
+        icon: L.divIcon({
+          className: '', iconSize: [14, 14], iconAnchor: [7, 7],
+          html: '<div style="width:12px;height:12px;border-radius:50%;background:' + colour
+              + ';border:2px solid #fff;box-shadow:0 0 3px rgba(0,0,0,0.5)"></div>',
+        }),
+        zIndexOffset: 900,
+      }).addTo(self.dupLayer)
+        .bindTooltip('Duplicate: ' + other.name, { direction: 'top', offset: [0, -8] });
+    });
   },
 
   select: function(it, fromMap) {
@@ -2359,6 +2892,7 @@ const names = {
     this.ctx.pane.querySelectorAll('.stop-item.active').forEach(function(el) { el.classList.remove('active'); });
     const row = this.ctx.pane.querySelector('.stop-item[data-id="' + CSS.escape(it.stop.id) + '"]');
     if (row) { row.classList.add('active'); row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    this.drawDuplicateLinks(it.stop.id);
     if (it.stop.coord) this.ctx.map.selectMarker(m, it.stop.coord, fromMap);
   },
 };
@@ -2560,13 +3094,13 @@ const parking = {
         it.parkings.forEach(function(p, idx) {
           const comp = it.comps[idx];
           const isCar = p.vehicleTypes.indexOf('car') !== -1;
-          const href = CONFIG.nsrStopUrl.replace('{id}', p.id);
-          let safe = '#'; try { if (new URL(href).protocol === 'https:') safe = href; } catch (_) {}
+          // Link the PARENT STOP PLACE, never the parking: the editors have no
+          // URL for a parking, so a parking id here produced a dead link.
           html += '<div class="pk-park-row">'
             + '<div class="pk-park-name">'
             + '<span class="' + (isCar ? 'pk-type-sq pk-car-fill' : 'pk-type-ci pk-bike-fill') + '"></span>'
             + escHtml(p.name)
-            + '<a class="si-nsr-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener">NSR</a>'
+            + regLink(it.stop.id)
             + '</div>';
           // Determine which field keys are touched by validation errors
           const errKeys = new Set();
@@ -2596,7 +3130,7 @@ const parking = {
       }
 
       div.innerHTML = html;
-      div.querySelectorAll('.si-nsr-link').forEach(function(a) { a.addEventListener('click', function(e) { e.stopPropagation(); }); });
+      div.querySelectorAll('.si-reg-link').forEach(function(a) { a.addEventListener('click', function(e) { e.stopPropagation(); }); });
       div.addEventListener('click', function() { self.select(it, false); });
       list.appendChild(div);
     });
@@ -2698,7 +3232,11 @@ const untouched = {
       const effMs = s.fromDate != null ? s.fromDate : (s.changed != null ? s.changed : s.created);
       if (effMs == null) continue;
       const d = new Date(effMs);
-      if (!(d.getUTCFullYear() === 2017 && d.getUTCMonth() === 5)) continue;
+      // "Untouched" = still on the version the registry was seeded with. That
+      // month is registry knowledge, so an unknown registry yields nothing here
+      // rather than guessing another country's launch date.
+      if (!REG.epoch) continue;
+      if (!(d.getUTCFullYear() === REG.epoch.year && d.getUTCMonth() === REG.epoch.month)) continue;
       const mode = modeOf(s);
       this.items.push({
         stop: s,
@@ -2820,16 +3358,14 @@ const untouched = {
       const div = document.createElement('div');
       div.className = 'stop-item' + (s.id === self.activeId ? ' active' : '');
       div.dataset.id = s.id;
-      const href = CONFIG.nsrStopUrl.replace('{id}', s.id);
-      let safe = '#'; try { if (new URL(href).protocol === 'https:') safe = href; } catch (_) {}
       div.innerHTML =
         '<div class="si-name"><span class="tg-dot" style="background:' + modeColor(it.mode) + '"></span>' + escHtml(s.name)
-        + '<a class="si-nsr-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener">' + escHtml(CONFIG.nsrLinkLabel) + '</a></div>'
+        + regLink(s.id) + '</div>'
         + '<div class="si-id">' + escHtml(s.id) + '</div>'
         + '<div class="tg-line"><span class="tg-name" style="background:' + modeColor(it.mode) + '">' + escHtml(it.mode) + '</span>'
         + (s.version ? '<span class="tg-age">v' + s.version + '</span>' : '')
         + '<span class="si-lang">' + fmtDate(it.effDate) + '</span></div>';
-      div.querySelector('.si-nsr-link').addEventListener('click', function(e) { e.stopPropagation(); });
+      div.querySelectorAll('.si-reg-link').forEach(function(a) { a.addEventListener('click', function(e) { e.stopPropagation(); }); });
       div.addEventListener('click', function() { self.select(it, false); });
       list.appendChild(div);
     });
@@ -3090,12 +3626,10 @@ const recentchanges = {
       const div = document.createElement('div');
       div.className = 'stop-item' + (s.id === self.activeId ? ' active' : '');
       div.dataset.id = s.id;
-      const href = CONFIG.nsrStopUrl.replace('{id}', s.id);
-      let safe = '#'; try { if (new URL(href).protocol === 'https:') safe = href; } catch (_) {}
       div.innerHTML =
         '<div class="si-name"><span class="tg-dot" style="background:' + modeColor(it.mode) + '"></span>' + escHtml(s.name)
         + (it.isNew ? ' <span class="rc-new">NEW</span>' : '')
-        + '<a class="si-nsr-link" href="' + escHtml(safe) + '" target="_blank" rel="noopener">' + escHtml(CONFIG.nsrLinkLabel) + '</a></div>'
+        + regLink(s.id) + '</div>'
         + '<div class="si-id">' + escHtml(s.id) + '</div>'
         + '<div class="tg-line"><span class="tg-name" style="background:' + modeColor(it.mode) + '">' + escHtml(it.mode) + '</span>'
         + (s.version ? '<span class="tg-age">v' + s.version + '</span>' : '')
@@ -3103,7 +3637,7 @@ const recentchanges = {
         + '<span class="tg-age">' + rcAgeText(it.ageDays) + '</span>'
         + (s.versionComment ? '<div class="tg-comment">' + escHtml(s.versionComment) + '</div>' : '')
         + '</div>';
-      div.querySelector('.si-nsr-link').addEventListener('click', function(e) { e.stopPropagation(); });
+      div.querySelectorAll('.si-reg-link').forEach(function(a) { a.addEventListener('click', function(e) { e.stopPropagation(); }); });
       div.addEventListener('click', function() { self.select(it, false); });
       list.appendChild(div);
     });
@@ -3557,7 +4091,21 @@ mapApi.backgrounds.forEach(function(name) {
 });
 bgSel.addEventListener('change', function(e) { mapApi.setBackground(e.target.value); });
 
-$('btn-export').href = CONFIG.exportUrl;
+// Export menu: one entry per registry profile, so adding a registry adds a link.
+(function() {
+  const menu = $('export-menu');
+  menu.innerHTML = Object.keys(REGISTRIES).map(function(k) {
+    const r = REGISTRIES[k];
+    if (!r.exportUrl) return '';
+    return '<a href="' + attr(r.exportUrl) + '" target="_blank" rel="noopener">'
+         + escHtml(r.exportLabel || r.registry) + ' ↧</a>';
+  }).join('');
+  $('btn-export').addEventListener('click', function(e) {
+    e.stopPropagation();
+    menu.classList.toggle('hidden');
+  });
+  document.addEventListener('click', function() { menu.classList.add('hidden'); });
+})();
 $('btn-load').addEventListener('click', function() { $('file-input').click(); });
 $('file-input').addEventListener('change', function(e) {
   const f = e.target.files && e.target.files[0];
@@ -3585,50 +4133,104 @@ async function unzipToXml(file) {
     throw new Error('ZIP64 format is not supported — please extract the XML file manually');
   }
 
-  // Walk central directory to find first .xml entry
+  // Collect every .xml entry. Archives differ between registries - Norway ships
+  // one file, Finland ships stops.xml alongside authorities.xml - so we cannot
+  // just take the first. Prefer an entry whose name mentions "stops", and if
+  // that is still ambiguous, ask rather than guess.
+  const candidates = [];
   let off = cdOffset;
   for (let i = 0; i < cdCount; i++) {
     if (view.getUint32(off, true) !== 0x02014b50) throw new Error('Invalid ZIP central directory');
     const method     = view.getUint16(off + 10, true);
     const compSize   = view.getUint32(off + 20, true);
+    const uncompSize = view.getUint32(off + 24, true);
     const fnLen      = view.getUint16(off + 28, true);
     const extraLen   = view.getUint16(off + 30, true);
     const commentLen = view.getUint16(off + 32, true);
     const localOff   = view.getUint32(off + 42, true);
     const fname      = new TextDecoder().decode(new Uint8Array(buf, off + 46, fnLen));
     off += 46 + fnLen + extraLen + commentLen;
-    if (!fname.toLowerCase().endsWith('.xml')) continue;
-
-    // Locate compressed data via local file header
-    if (view.getUint32(localOff, true) !== 0x04034b50) throw new Error('Invalid local file header for ' + fname);
-    const lFnLen    = view.getUint16(localOff + 26, true);
-    const lExtraLen = view.getUint16(localOff + 28, true);
-    const dataOff   = localOff + 30 + lFnLen + lExtraLen;
-    const compressed = new Uint8Array(buf, dataOff, compSize);
-
-    if (method === 0) {
-      return new File([compressed], fname, { type: 'application/xml' });
+    if (fname.toLowerCase().endsWith('.xml')) {
+      candidates.push({ fname, method, compSize, uncompSize, localOff });
     }
-    if (method === 8) {
-      if (typeof DecompressionStream === 'undefined') {
-        throw new Error('Your browser does not support DecompressionStream (Chrome 80+, Firefox 113+, Safari 16.4+ required)');
-      }
-      const ds = new DecompressionStream('deflate-raw');
-      const writer = ds.writable.getWriter();
-      const reader = ds.readable.getReader();
-      writer.write(compressed);
-      writer.close();
-      const chunks = [];
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-      }
-      return new File([new Blob(chunks)], fname, { type: 'application/xml' });
-    }
-    throw new Error('Unsupported ZIP compression method ' + method + ' for ' + fname + ' — please extract the XML manually');
   }
-  throw new Error('No XML file found in the ZIP archive');
+  if (!candidates.length) throw new Error('No XML file found in the ZIP archive');
+
+  const base = function(n) { return n.replace(/^.*[\\/]/, '').toLowerCase(); };
+  const stopsNamed = candidates.filter(function(c) { return base(c.fname).indexOf('stops') !== -1; });
+  let pool = stopsNamed.length ? stopsNamed : candidates;
+  let e;
+  if (pool.length === 1) {
+    e = pool[0];
+  } else {
+    // Ambiguous: let the user say which file holds the stop places.
+    e = await chooseZipEntry(pool, stopsNamed.length > 0);
+    if (!e) throw new Error('Import cancelled.');
+  }
+
+  // Locate compressed data via local file header
+  if (view.getUint32(e.localOff, true) !== 0x04034b50) throw new Error('Invalid local file header for ' + e.fname);
+  const lFnLen    = view.getUint16(e.localOff + 26, true);
+  const lExtraLen = view.getUint16(e.localOff + 28, true);
+  const dataOff   = e.localOff + 30 + lFnLen + lExtraLen;
+  const compressed = new Uint8Array(buf, dataOff, e.compSize);
+
+  if (e.method === 0) {
+    return new File([compressed], e.fname, { type: 'application/xml' });
+  }
+  if (e.method === 8) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('Your browser does not support DecompressionStream (Chrome 80+, Firefox 113+, Safari 16.4+ required)');
+    }
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    const reader = ds.readable.getReader();
+    writer.write(compressed);
+    writer.close();
+    const chunks = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+    }
+    return new File([new Blob(chunks)], e.fname, { type: 'application/xml' });
+  }
+  throw new Error('Unsupported ZIP compression method ' + e.method + ' for ' + e.fname + ' — please extract the XML manually');
+}
+
+// Ask which XML inside a ZIP holds the stop places. Only shown when the archive
+// is genuinely ambiguous - a single "…stops….xml" is taken automatically.
+function chooseZipEntry(entries, narrowed) {
+  return new Promise(function(resolve) {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;'
+      + 'align-items:center;justify-content:center;z-index:3000';
+    const rows = entries.map(function(c, i) {
+      const mb = (c.uncompSize / 1048576);
+      return '<button class="zip-pick" data-i="' + i + '">'
+        + '<span class="zip-name">' + escHtml(c.fname) + '</span>'
+        + '<span class="zip-size">' + (mb >= 1 ? mb.toFixed(1) + ' MB' : Math.max(1, Math.round(c.uncompSize / 1024)) + ' KB') + '</span>'
+        + '</button>';
+    }).join('');
+    overlay.innerHTML =
+      '<div class="zip-dlg">'
+      + '<div class="zip-title">Which file holds the stop places?</div>'
+      + '<div class="zip-msg">'
+      + (narrowed
+          ? 'This archive has more than one XML whose name mentions <em>stops</em>.'
+          : 'No XML in this archive is named after stops, so pick the one to import.')
+      + '</div>'
+      + '<div class="zip-list">' + rows + '</div>'
+      + '<div style="display:flex;justify-content:flex-end;margin-top:14px">'
+      + '<button id="zip-cancel" class="tt-btn ghost">Cancel</button></div>'
+      + '</div>';
+    document.body.appendChild(overlay);
+    const done = function(val) { overlay.remove(); resolve(val); };
+    overlay.querySelectorAll('.zip-pick').forEach(function(b) {
+      b.addEventListener('click', function() { done(entries[+b.getAttribute('data-i')]); });
+    });
+    overlay.querySelector('#zip-cancel').addEventListener('click', function() { done(null); });
+  });
 }
 
 // Simple styled confirm dialog (used for the Untouched pin-count warning).
@@ -3666,9 +4268,13 @@ async function loadFile(file) {
       xmlFile = await unzipToXml(file);
     }
     setStatus('Reading ' + xmlFile.name + '…');
+    // Timed from after any ZIP choice, so the number reflects parsing rather
+    // than how long the user took to answer a dialog.
+    const t0 = performance.now();
     model = await parseNetex(xmlFile, function(frac, m) { setProgress(frac, m.stops.size); }, PARSE_OPTS);
     regions = resolveRegions(model);
-    initData(xmlFile.name);
+    const loadMs = performance.now() - t0;
+    initData(xmlFile.name, loadMs);
   } catch (err) {
     console.error('Load error:', err);
     setStatus('Error: ' + (err && err.message ? err.message : 'Failed to read the file — see console for details.'));
@@ -3680,17 +4286,55 @@ async function loadFile(file) {
   }
 }
 
-function initData(fileName) {
+// ── CSV export helpers (shared by any tab that wants one) ────────────────────
+// Quote every field so names containing commas (`Ahjokatu, P`) survive, and
+// prepend a BOM so Excel renders a-umlaut / o-umlaut instead of mojibake.
+function csvCell(v) {
+  return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+}
+function downloadCsv(filename, rows) {
+  const BOM = '\uFEFF';   // explicit, so it cannot be lost to an editor or a copy-paste
+  const text = rows.map(function(r) { return r.map(csvCell).join(','); }).join('\r\n');
+  const blob = new Blob([BOM + text], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+}
+function csvName(kind) {
+  const reg = (REG && REG.registry ? REG.registry : 'registry').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const d = new Date().toISOString().slice(0, 10);
+  return reg + '-' + kind + '-' + d + '.csv';
+}
+
+function fmtDuration(ms) {
+  if (ms == null) return '';
+  if (ms < 1000) return Math.round(ms) + ' ms';
+  const s = ms / 1000;
+  if (s < 60) return s.toFixed(1) + ' s';
+  const m = Math.floor(s / 60);
+  return m + ' min ' + Math.round(s - m * 60) + ' s';
+}
+
+function initData(fileName, loadMs) {
   $('empty-hint').classList.add('hidden');
   const wb = document.getElementById('welcome-box');
   if (wb) { wb.style.opacity = '0'; setTimeout(function() { wb.style.display = 'none'; }, 300); }
 
   const countySel = $('region-county');
   const muniSel = $('region-muni');
-  countySel.innerHTML = '<option value="">All counties</option>'
+  // With no county tier the first dropdown lists municipalities and the second
+  // has nothing to offer, so it is hidden rather than left empty and enabled.
+  countySel.innerHTML = '<option value="">'
+    + escHtml(regions.flat ? t('region.muni') : t('region.county')) + '</option>'
     + regions.countyList.map(function(c) { return '<option value="' + attr(c.ref) + '">' + esc(c.name) + ' (' + c.count + ')</option>'; }).join('');
   countySel.disabled = false;
-  muniSel.disabled = false;
+  muniSel.style.display = regions.flat ? 'none' : '';
+  muniSel.disabled = !!regions.flat;
   filter.set('', '');
   syncMuniOptions('');
 
@@ -3724,16 +4368,22 @@ function initData(fileName) {
     tool._tabCount = tabCnt;
     tab.addEventListener('click', (function(tool2) {
       return function() {
-        if (tool2.id === 'untouched' && tool2.items) {
-          const cnt = tool2.items.filter(function(it) { return filter.matches(it.stop); }).length;
-          if (cnt > 5000) {
-            showConfirm(
-              "That’s a lot of pins",
-              'There are <strong>' + cnt.toLocaleString() + '</strong> untouched stops in the current view — rendering all their map pins may be slow on older hardware.<br><br>Consider picking a county or municipality to narrow the selection first.',
-              function() { activate(tool2); }
-            );
-            return;
-          }
+        // Any tab can hold enough rows to make pin rendering slow - Finland has
+        // ~10k stops with translations, for instance - so the warning is not
+        // specific to Untouched.
+        let cnt = null;
+        if (typeof tool2.inRegion === 'function' && tool2._ctx) {
+          try { cnt = tool2.inRegion().length; } catch (e) { cnt = null; }
+        }
+        if (cnt != null && cnt > CONFIG.pinWarnThreshold && !tool2._pinWarnAccepted) {
+          showConfirm(
+            "That’s a lot of pins",
+            'This tab has <strong>' + cnt.toLocaleString() + '</strong> stops in the current view — '
+            + 'rendering all their map pins may be slow on older hardware.<br><br>'
+            + 'Consider picking a county or municipality to narrow the selection first.',
+            function() { tool2._pinWarnAccepted = true; activate(tool2); }
+          );
+          return;
         }
         activate(tool2);
       };
@@ -3749,7 +4399,13 @@ function initData(fileName) {
   }
 
   const total = model.stops.size.toLocaleString();
-  setStatus(fileName + ' — ' + total + ' stops, ' + model.gosps.length.toLocaleString() + ' groups, ' + regions.countyList.length + ' counties');
+  const regTxt = REG.country ? REG.registry + ' (' + REG.country + ')'
+    : (model.participant ? 'generic — unknown registry "' + model.participant + '"' : 'generic');
+  setStatus(fileName
+    + '  ·  ' + regTxt
+    + '  ·  ' + total + ' stops, ' + model.gosps.length.toLocaleString() + ' groups, '
+    + regions.countyList.length + (regions.flat ? ' municipalities' : ' counties')
+    + (loadMs != null ? '  ·  loaded in ' + fmtDuration(loadMs) : ''));
   updateTabCounts();
   activate(TOOLS[0]);
 }
